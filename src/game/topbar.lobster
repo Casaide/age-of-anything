@@ -77,7 +77,9 @@ def draw_topbar(speed:float, paused:bool):
     let secs = tick / 20
     let clock_txt = "{secs / 60}:{if secs % 60 < 10: "0" else: ""}{secs % 60}"
     let pace = if paused: "Paused" elif speed != 1.0: "x{speed}" else: ""
-    let stocks = if gbool(su_rules, "topbar_stock", true): map(num_resources) r: string(stock[r][ME]) else: []::string  // (a town-builder's stock is in its storehouse: #98)
+    // (the goods on the bar: all but those the rules' topbar_hide names, #242)
+    let shown = filter(num_resources) r: (find(gstrs(su_rules, "topbar_hide")) n: n == resource_names[r]) < 0
+    let stocks = if gbool(su_rules, "topbar_stock", true): map(shown) r: string(stock[r][ME]) else: []::string  // (a town-builder's stock is in its storehouse: #98)
     // (the name as typed: the display face sets the rest as small capitals, as Godot's)
     let texts = TbTexts { stocks, pop_txt, rstr(su_races[ME], "name"), string(ages[ME]), age_txt, clock_txt, pace }
     let lay = tb_layout(texts, float(gl.window_size().x), hud_s())
@@ -93,7 +95,7 @@ def draw_topbar(speed:float, paused:bool):
     let pop_w = lay.pop_w
     let title = lay.title
     let title_w = lay.title_w
-    // What the rules leave out (rules "topbar_hide": "age", "idle", "tree"; a town-builder has one age and no research, #113).
+    // What the rules leave out (rules "topbar_hide": "age", "idle", "tree", or a good's id; a town-builder has one age and no research, #113, #242).
     let hide = gstrs(su_rules, "topbar_hide")
     let show_age = (find(hide) n: n == "age") < 0
     let show_idle = (find(hide) n: n == "idle") < 0
@@ -118,8 +120,9 @@ def draw_topbar(speed:float, paused:bool):
         icons.push(name)
         icon_at.push(float4 { p.x, p.y, side, alpha })
     // Each resource: its icon, the stock, a small worker and how many work it.
-    for(stocks.length) r:
-        tb_plaque(float2 { x, y }, float2 { res_w[r], ph })
+    for(stocks.length) n:
+        let r = shown[n]
+        tb_plaque(float2 { x, y }, float2 { res_w[n], ph })
         icon("res_" + resource_names[r], float2 { x + 8.0 * s, y + (ph - 28.0 * s) / 2.0 }, 28.0 * s, 1.0)
         let nx = x + 42.0 * s
         tb_text(float2 { nx, y + rows.stock }, string(stock[r][ME]), int(20.0 * s), light, 1)
@@ -128,10 +131,10 @@ def draw_topbar(speed:float, paused:bool):
         let a = if total > 0: 1.0 else: 0.55
         icon("res_pop", float2 { nx, y + rows.work_icon }, 14.0 * s, 0.85 * a)
         tb_text(float2 { nx + 17.0 * s, y + rows.work }, string(total), int(15.0 * s), TB_WORK * float4 { 1.0, 1.0, 1.0, a }, 1)
-        if tb_over(float2 { x, y }, float2 { res_w[r], ph }):
+        if tb_over(float2 { x, y }, float2 { res_w[n], ph }):
             let parts = map(verbs[r]) v, k: "{counts[r][k]} {v}"
             tb_tip = "{tb_cap(resource_names[r])}: " + (if total > 0: concat_string(parts, ", ") else: "nobody on it")
-        x += res_w[r] + sep
+        x += res_w[n] + sep
     // Population over room.
     tb_plaque(float2 { x, y }, float2 { pop_w, ph })
     icon("res_pop", float2 { x + 8.0 * s, y + (ph - 28.0 * s) / 2.0 }, 28.0 * s, 1.0)
