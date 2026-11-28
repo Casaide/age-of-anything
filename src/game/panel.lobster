@@ -343,7 +343,7 @@ def panel_buttons() -> [Btn]:
                     if r != g:
                         let price = quote(ME, r, buy)
                         let verb = if buy: "Buy" else: "Sell"
-                        let b = Btn { "{verb} {LOT} {rn}", if buy: "+" else: "-", 16, r * 2 + (if buy: 1 else: 0) }
+                        let b = Btn { "{verb} {r_trade_lot} {rn}", if buy: "+" else: "-", 16, r * 2 + (if buy: 1 else: 0) }
                         b.icon = "res_" + rn
                         b.note = "{price} gold"
                         b.enabled = not trade_barred(ME, bi, r, buy)

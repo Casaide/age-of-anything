@@ -270,6 +270,12 @@ class WorldSave:
     bt_over_trees:[int]
     r_fog_tower:int
     r_garrison_heal_every:int
+    r_currency:int
+    r_trade_lot:int
+    r_trade_step:int
+    r_trade_low:int
+    r_trade_high:int
+    r_trade_sell_pct:int
     r_dock_holds:int
     r_call_range:int
     garrison_not:[int]
@@ -338,6 +344,7 @@ class WorldSave:
     r_door_step:int
     r_idle_aside:int
     r_solid:int
+    r_workers_pass:int
     r_doors:int
     r_carrier_load:int
     r_carrier_slots:[string]
@@ -832,6 +839,12 @@ def world_bytes(bots:[Bot]) -> string:
         bt_over_trees,
         r_fog_tower,
         r_garrison_heal_every,
+        r_currency,
+        r_trade_lot,
+        r_trade_step,
+        r_trade_low,
+        r_trade_high,
+        r_trade_sell_pct,
         r_dock_holds,
         r_call_range,
         garrison_not,
@@ -900,6 +913,7 @@ def world_bytes(bots:[Bot]) -> string:
         r_door_step,
         r_idle_aside,
         r_solid,
+        r_workers_pass,
         r_doors,
         r_carrier_load,
         r_carrier_slots,
@@ -1407,6 +1421,12 @@ def load_world_bytes(data:string) -> [Bot]:
     bt_over_trees = s.bt_over_trees
     r_fog_tower = s.r_fog_tower
     r_garrison_heal_every = s.r_garrison_heal_every
+    r_currency = s.r_currency
+    r_trade_lot = s.r_trade_lot
+    r_trade_step = s.r_trade_step
+    r_trade_low = s.r_trade_low
+    r_trade_high = s.r_trade_high
+    r_trade_sell_pct = s.r_trade_sell_pct
     r_dock_holds = s.r_dock_holds
     r_call_range = s.r_call_range
     garrison_not = s.garrison_not
@@ -1475,6 +1495,7 @@ def load_world_bytes(data:string) -> [Bot]:
     r_door_step = s.r_door_step
     r_idle_aside = s.r_idle_aside
     r_solid = s.r_solid
+    r_workers_pass = s.r_workers_pass
     r_doors = s.r_doors
     r_carrier_load = s.r_carrier_load
     r_carrier_slots = s.r_carrier_slots
