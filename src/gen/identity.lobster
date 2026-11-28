@@ -16,6 +16,10 @@ def id_load(root:string):
 // The pack loader calls this once the packs are merged (gen/mods.lobster): what a race lacks depends on the buildings.
 def packs_loaded(root:string): id_load(root)
 
+// A pack's data, once Creel's own checks pass (gen/mods): what the game's contract has beyond Creel's. "" or why the
+// pack is refused.
+def pack_check(p:Pack) -> string: return ""
+
 // Godot's String.capitalize for a snake_case id ("nile" -> "Nile", "sea_folk" -> "Sea Folk").
 def capitalize(s:string) -> string:
     let words = filter(tokenize(s, "_", " ")) w: w.length > 0
