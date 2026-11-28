@@ -1,5 +1,3 @@
-// One voice saying lines to WAVs (44.1 kHz mono 16-bit), via QVAC's Supertonic engine. See render.sh.
-//   bare say.js <model dir under models/> <voice M1..M5> <speed> <out dir> <name>=<text>...
 const path = require('bare-path')
 const fs = require('bare-fs')
 const ONNXTTS = require('@qvac/tts-onnx')
@@ -19,7 +17,7 @@ async function main () {
     const [name, text] = l.split('=')
     const r = await model.run({ input: text, type: 'text' })
     let s = []
-    await r.onUpdate(d => { if (d && d.outputArray) s = s.concat(Array.from(d.outputArray)) }).await()
+    await r.onUpdate(d => { if (d && d.outputArray) { s = s.concat(Array.from(d.outputArray)) } }).await()
     wav(path.join(out, name + '.wav'), s)
   }
   await model.unload()

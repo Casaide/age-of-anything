@@ -26,7 +26,7 @@ Rules the sounds follow:
    pitch jitter in the game on top.
 4. **The creatures talk.** A race's units answer with their creature's voice: frogs croak, rats
    squeak, beetles clack and buzz, spiders chitter, ponies whinny, capybaras chirrup; humans and
-   centaurs speak real words (a local neural TTS, `tools/voices/render.sh`). Three kinds: `select`,
+   centaurs speak real words (a local neural TTS, `tools/voices/render.py`). Three kinds: `select`,
    `ack` (an order heard), `die`. One voice at a time, only your own side. A family (or a race)
    with its own `"voice"` uses that set instead of its creature's, so a mod's culture can say its
    own lines: it ships `audio/voice/<voice>_<kind>_<take>.wav` in its pack. This is where the game's premise shows in sound.
@@ -105,7 +105,7 @@ assets/audio/
   music/<piece>_<stem>.ogg     stereo loops, 160 kb/s (theme, hearth, march)
 data/audio.json                buses, every sound's takes / bus / gap / voices, the music mixes
 data/creatures.json            each creature's `voice` (the voice file set it uses); a family's `voice` overrides it
-tools/voices/                  the human and centaur lines: a local neural TTS (QVAC, Supertonic 2), WAVs committed
+tools/voices/                  the human and centaur lines: a local neural TTS (QVAC, Supertonic 3), lines in tools/voices/lines.txt, WAVs committed
 src/game/audio.lobster         the game's sound: play_sound(), say(), music_start()/music_tick(), ambience_start()/ambience_tick()
 ```
 

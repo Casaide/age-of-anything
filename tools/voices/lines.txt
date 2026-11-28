@@ -1,0 +1,28 @@
+# The voice lines tools/voices/render.py says: <voice set> <kind> <speaker M1..M5> <pitch: under 1 is deeper> <text>.
+# Takes are numbered in order per voice set and kind: assets/audio/voice/<set>_<kind>_<take>.wav.
+human select M1 1.0 Yes?
+human select M2 1.0 My lord?
+human select M3 1.0 Ready.
+human select M4 1.0 Orders?
+human ack M1 1.0 Aye!
+human ack M5 1.0 At once!
+human ack M2 1.0 On my way.
+human ack M3 1.0 Right away!
+human ack M4 1.0 Move out!
+human die M2 1.0 Aaargh!
+human die M1 1.0 Ugh!
+human die M3 1.0 Ahhh!
+human die M4 1.0 Argh!
+centaur select M5 0.86 Yes, sir?
+centaur select M2 0.86 My lord?
+centaur select M4 0.86 Orders?
+centaur select M3 0.86 Ready.
+centaur ack M5 0.86 Aye, aye!
+centaur ack M4 0.86 Move out!
+centaur ack M5 0.86 At once!
+centaur ack M1 0.86 Aye!
+centaur ack M3 0.86 Right away!
+centaur die M2 0.86 Nooo!
+centaur die M5 0.86 Ugh...
+centaur die M1 0.86 Aaargh!
+centaur die M4 0.86 Argh!
