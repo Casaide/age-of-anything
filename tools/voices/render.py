@@ -91,7 +91,12 @@ def main():
 
     def say(speaker):
         args = [f'{l[0]}_{l[1]}_{l[2]}_{t}={l[5]}' for l in by_speaker[speaker] for t in range(TRIES)]
-        subprocess.run(['bare', 'say.js', MODEL, speaker, '1.0', tmp] + args, cwd=HERE, check=True, capture_output=True)
+        wavs = [os.path.join(tmp, a.split('=')[0] + '.wav') for a in args]
+        for attempt in range(3):  # the addon now and then crashes on the way out; it's fine to say the lines again
+            subprocess.run(['bare', 'say.js', MODEL, speaker, '1.0', tmp] + args, cwd=HERE, capture_output=True)
+            if all(os.path.exists(w) for w in wavs):
+                return
+        raise RuntimeError(f'{speaker}: the TTS failed three times')
 
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(say, by_speaker))
