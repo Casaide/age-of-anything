@@ -1,0 +1,7 @@
+{
+ "id": "mod_hero",
+ "name": "A mod with a hero of its own (test)",
+ "version": "0.1.0",
+ "depends": ["age_of_anything@0.21"],
+ "data": "data"
+}

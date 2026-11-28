@@ -920,6 +920,23 @@ def g_mods():
     for(bad) id:
         let why = mods_refused.get(id, "")
         expect(why != "" and not starts_with(why, "not found"), "mods: {id} refused for what\'s wrong with it ({why})")
+    // (#242: a mod's heroes.json adds heroes, dressed over the line its signature's "over" names)
+    fresh_lib()
+    expect(strs_eq(mods_use([ "mod_hero" ], append(mod_roots, [ "../tests/mods" ])), [ "mod_hero" ]), "mods: a mod with a heroes.json loads ({mods_refused.get_keys()})")
+    expect(has(at(lib_heroes, "hero_signatures"), "test_skirmish_hero") and has(at(lib_heroes, "hero_signatures"), "gnawer"), "mods: its hero joins the game\'s")
+    let rd = load_rules("default")
+    let rats = generate("sewer rats", rd, 0)
+    set(rats, "hero_asked", jstr("test_skirmish_hero"))
+    let hs = heroes_make(rats, rd)
+    let tier = as_int(at(assert hero_slot_def(rd), "tier"))
+    def hand_at(slot:string) -> string:
+        let unit = (filter(units_of(rats)) x: slot_of(x) == slot)[0]
+        var step = line_of(unit)[0]
+        for(line_of(unit)) l:
+            if as_int(at(l, "age")) <= tier: step = l
+        return part_at(at(step, "recipe"), "hand_r")
+    expect(hs.length == 1 and part_at(at(hs[0], "recipe"), "hand_r") == hand_at("skirmisher") and hand_at("skirmisher") != hand_at("infantry"),
+           "mods: the hero is dressed over the skirmisher its over names, not the swordsman")
     fresh_lib()
     mods_use([])
     expect(rstr(generate("future soldiers", load_rules("anything"), 0), "key") == plain_key, "mods: off again, the race is as before")
