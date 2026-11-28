@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------ Heroes (src/heroes.gd)
 // A race's one hero: the one its prompt names, else one of its hpool picked by its race key; dressed
-// over its swordsman (else spearman) line.
+// over its swordsman (else spearman) line, or the lines its signature's "over" names, first found first (#242).
 
 let HERO_BASE_SLOTS = [ "infantry", "spear" ]
 
@@ -124,15 +124,16 @@ def line_step(age:int, recipe:JV, eval:JV) -> JV:
 def heroes_make(race:JV, rules:JV) -> [JV]:
     let sd = hero_slot_def(rules)
     if not sd: return []
+    if not has(race, "hero_asked") and not roster_for(as_str(at(race, "creature")), as_str(at(race, "family"))).length: return []  // (no hero to dress)
+    let sid = hero_chosen(race)
+    let s = at(at(lib_heroes, "hero_signatures"), sid)
     var base:JV? = nil
-    for(HERO_BASE_SLOTS) slot:
+    for(if has(s, "over"): gstrs(s, "over") else: HERO_BASE_SLOTS) slot:
         for(glist(race, "units")) u:
             if not base and as_str(at(at(u, "recipe"), "slot")) == slot: base = u
     if not base: return []
     let out = []::JV
-    let sid = hero_chosen(race)
     let h = hero_pick(as_str(at(race, "key")), as_str(at(race, "creature")), as_str(at(race, "family")), sid)
-    let s = at(at(lib_heroes, "hero_signatures"), sid)
     let line = []::JV
     let tier = as_int(at(sd, "tier"))
     var age = tier
