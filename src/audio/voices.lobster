@@ -21,47 +21,216 @@ def throat(dur:float, pitch:[float], table:[float3], breath = 0.08, width = 0.35
     if dark > 0.0: out = lowpass(out, dark)
     return mul(out, env(n, attack, dur * 0.3, 0.8, release))
 
-// vowel formants (F1, F2, F3) for the humans and the centaurs; narrow enough to tell apart
-def vowel(v:string) -> [float3]:
-    return switch v:
-        case "a": [ p3(750.0, 10.0, 1.0), p3(1250.0, 12.0, 0.6), p3(2600.0, 12.0, 0.25) ]
-        case "u": [ p3(350.0, 10.0, 1.0), p3(850.0, 12.0, 0.3), p3(2300.0, 12.0, 0.1) ]
-        case "o": [ p3(500.0, 10.0, 1.0), p3(950.0, 12.0, 0.45), p3(2500.0, 12.0, 0.15) ]
-        case "e": [ p3(550.0, 10.0, 0.9), p3(1850.0, 12.0, 0.6), p3(2550.0, 12.0, 0.3) ]
-        default: [ p3(320.0, 10.0, 0.8), p3(2250.0, 12.0, 0.6), p3(2950.0, 12.0, 0.35) ]
+// ---- the human voice: a source-filter speech synth (Klatt-style) for short words. A glottal pulse that opens slowly and
+// snaps shut, with jitter, shimmer and drift, through five cascaded formant resonators that glide between phonemes.
 
-class Syllable:
-    v:string
-    dur:float
-    p0:float
-    p1:float
+// A phoneme's target: formants F1..F3 in Hz, and how much of it is voice, aspiration ('h') and frication ('s'), at fc Hz.
+class Phone:
+    f:float3
+    voice:float
+    asp:float
+    fric:float
+    fc:float
 
-// Syllables in one breath, cut by a stop. A shout, not a murmur: a breathy 'h' onset, a brighter pulse, pitch up around
-// 170 Hz.
-def word(syllables:[Syllable], base:float, stop = true) -> [float]:
-    let out = []::float
-    var at = 0.0
-    for(syllables) s, k:
-        let v = throat(s.dur, contour(base * s.p0, base * s.p1, s.dur), vowel(s.v), 0.05, 0.26, 0.0, 0.012, 0.05, if k == 0: 0.035 else: 0.0)
-        mix_into(out, v, seconds(at))
-        at += s.dur * 0.9
-    if stop:  // a lips-closed stop at the end
-        mix_into(out, gain(mul(bandpass(noise(seconds(0.02)), 900.0, 1.0), decay(seconds(0.02), 250.0, 0.001)), 0.3), seconds(at))
+def phone(ph:string) -> Phone:
+    if length(ph) > 1 and ph[0] == 'h' and ph != "h":  // an 'h' before a vowel: that vowel's shape, breathed
+        let v = phone(substring(ph, 1, length(ph) - 1))
+        return Phone { v.f, 0.0, 1.0, 0.0, 0.0 }
+    return switch ph:
+        case "a": Phone { float3 { 730.0, 1090.0, 2440.0 }, 1.0, 0.0, 0.0, 0.0 }   // father
+        case "ae": Phone { float3 { 660.0, 1720.0, 2410.0 }, 1.0, 0.0, 0.0, 0.0 }  // cat
+        case "uh": Phone { float3 { 640.0, 1190.0, 2390.0 }, 1.0, 0.0, 0.0, 0.0 }  // cut
+        case "e": Phone { float3 { 530.0, 1840.0, 2480.0 }, 1.0, 0.0, 0.0, 0.0 }   // bed
+        case "i": Phone { float3 { 280.0, 2250.0, 2890.0 }, 1.0, 0.0, 0.0, 0.0 }   // see
+        case "I": Phone { float3 { 400.0, 1920.0, 2560.0 }, 1.0, 0.0, 0.0, 0.0 }   // sit
+        case "o": Phone { float3 { 500.0, 870.0, 2350.0 }, 1.0, 0.0, 0.0, 0.0 }    // go
+        case "O": Phone { float3 { 590.0, 880.0, 2540.0 }, 1.0, 0.0, 0.0, 0.0 }    // saw
+        case "u": Phone { float3 { 310.0, 870.0, 2250.0 }, 1.0, 0.0, 0.0, 0.0 }    // boot
+        case "U": Phone { float3 { 450.0, 1030.0, 2380.0 }, 1.0, 0.0, 0.0, 0.0 }   // put
+        case "er": Phone { float3 { 480.0, 1350.0, 1700.0 }, 1.0, 0.0, 0.0, 0.0 }  // her
+        case "y": Phone { float3 { 260.0, 2250.0, 3000.0 }, 0.75, 0.0, 0.0, 0.0 }
+        case "w": Phone { float3 { 290.0, 650.0, 2200.0 }, 0.75, 0.0, 0.0, 0.0 }
+        case "r": Phone { float3 { 330.0, 1150.0, 1450.0 }, 0.8, 0.0, 0.0, 0.0 }
+        case "m": Phone { float3 { 260.0, 1100.0, 2300.0 }, 0.3, 0.0, 0.0, 0.0 }
+        case "n": Phone { float3 { 260.0, 1500.0, 2500.0 }, 0.3, 0.0, 0.0, 0.0 }
+        case "s": Phone { float3 { 320.0, 1800.0, 2600.0 }, 0.0, 0.0, 1.0, 6200.0 }
+        case "t": Phone { float3 { 320.0, 1750.0, 2600.0 }, 0.0, 0.3, 0.7, 4200.0 }  // a released 't'
+        case "_p": Phone { float3 { 250.0, 850.0, 2200.0 }, 0.0, 0.0, 0.0, 0.0 }     // lips shut, no release
+        case "_t": Phone { float3 { 320.0, 1750.0, 2600.0 }, 0.0, 0.0, 0.0, 0.0 }    // tongue up, no release
+        default: Phone { float3 { 600.0, 1200.0, 2400.0 }, 0.0, 1.0, 0.0, 0.0 }       // "h": a plain breath
+
+// A point in a word: at t seconds it reaches this phoneme, pitch (times the speaker's), loudness, effort (0 a murmur, 1 a
+// shout: a pressed throat, a raised F1) and creak (the voice breaking: uneven, halting periods).
+class Key:
+    t:float
+    ph:string
+    pitch:float
+    loud:float
+    effort:float
+    creak:float
+
+def K(t:float, ph:string, pitch:float, loud = 1.0, effort = 0.5, creak = 0.0) -> Key: return Key { t, ph, pitch, loud, effort, creak }
+
+// A man's voice: speaking pitch in Hz, tract scale (a shorter tract raises every formant), breathiness.
+
+
+
+
+class Speaker:
+    f0:float
+    tract:float
+    breath:float
+
+let speakers = [ Speaker { 112.0, 1.0, 0.05 }, Speaker { 132.0, 1.05, 0.08 }, Speaker { 98.0, 0.95, 0.04 } ]
+
+def smooth01(x:float) -> float:
+    let c = clamp(x, 0.0, 1.0)
+    return c * c * (3.0 - 2.0 * c)
+
+// A second-order resonator (Klatt), unity gain at DC; frequency and bandwidth per sample.
+def resonate(buf:[float], f:[float], bw:[float]) -> [float]:
+    var y1 = 0.0
+    var y2 = 0.0
+    return map(buf) x, i:
+        let r = exp(-PI * bw[i] / RATE)
+        let b = 2.0 * r * rcos(TAU * f[i] / RATE)
+        let c = -r * r
+        let y = (1.0 - b - c) * x + b * y1 + c * y2
+        y2 = y1
+        y1 = y
+        y
+
+// Slow random wander, -1..1, about `hz` times a second.
+def wander(n:int, hz:float) -> [float]: return normalize(lowpass(lowpass(noise(n), hz), hz), 0.0)
+
+// Says the keys: pitch (Hz times base), formants, voicing and noise all glide from key to key.
+def speak(keys:[Key], who:Speaker, base:float) -> [float]:
+    let last = keys[keys.length - 1]
+    let n = seconds(last.t + 0.02)
+    let phones = map(keys) k: phone(k.ph)
+    let f0 = zeros(n)
+    let f1 = zeros(n)
+    let f2 = zeros(n)
+    let f3 = zeros(n)
+    let voice = zeros(n)
+    let asp = zeros(n)
+    let fric = zeros(n)
+    let fc = zeros(n)
+    let effort = zeros(n)
+    let creak = zeros(n)
+    var k = 0
+    let drift = wander(n, 3.0)
+    for(n) i:
+        let t = float(i) / RATE
+        while k < keys.length - 2 and t >= keys[k + 1].t: k++
+        let a = keys[k]
+        let b = keys[k + 1]
+        let s = smooth01((t - a.t) / max(0.001, b.t - a.t))
+        let pa = phones[k]
+        let pb = phones[k + 1]
+        effort[i] = lerp(a.effort, b.effort, s)
+        creak[i] = lerp(a.creak, b.creak, s)
+        let la = a.loud
+        let lb = b.loud
+        f0[i] = base * lerp(a.pitch, b.pitch, s) * (1.0 + 0.02 * drift[i] + 0.004 * rsin(TAU * 5.3 * t))
+        let raise = 1.0 + 0.12 * effort[i]  // a shout opens the jaw: F1 up
+        f1[i] = lerp(pa.f.x, pb.f.x, s) * who.tract * raise
+        f2[i] = lerp(pa.f.y, pb.f.y, s) * who.tract
+        f3[i] = lerp(pa.f.z, pb.f.z, s) * who.tract
+        voice[i] = lerp(pa.voice * la, pb.voice * lb, s)
+        asp[i] = lerp(pa.asp * la, pb.asp * lb, s)
+        fric[i] = lerp(pa.fric * la, pb.fric * lb, s)
+        fc[i] = max(1000.0, lerp(if pa.fc > 0.0: pa.fc else: pb.fc, if pb.fc > 0.0: pb.fc else: pa.fc, s))
+    // the glottis: Rosenberg flow (opens over tp, snaps shut over tn), differentiated for the lips
+    var ph = 0.0
+    var prev = 0.0
+    var amp = 1.0
+    var stretch = 1.0
+    var odd = false
+    let hiss = noise(n)
+    let src = map(n) i:
+        ph += f0[i] / stretch / RATE
+        if ph >= 1.0:
+            ph -= 1.0
+            let c = creak[i]
+            stretch = 1.0 + j(-0.012, 0.012) + c * j(0.0, 0.6)
+            odd = not odd
+            amp = (1.0 + j(-0.07, 0.07)) * (if odd: 1.0 - 0.6 * c else: 1.0)
+        let e = effort[i]
+        let open = 0.62 - 0.22 * e
+        let tp = open * 0.7
+        let tn = open - tp
+        let g = if ph < tp: 0.5 - 0.5 * rcos(PI * ph / tp) elif ph < open: rcos(0.5 * PI * (ph - tp) / tn) else: 0.0
+        let d = (g - prev) * RATE / (f0[i] * 6.0)
+        prev = g
+        let breath = hiss[i] * (who.breath + 0.12 * g) * (1.2 - e)
+        voice[i] * amp * (d + breath) + asp[i] * hiss[i] * 0.35
+    // the tract: F1..F3 in cascade, the higher resonances (and the air) beside it, from the same source
+    let bright = add([ src, gain(highpass(src, 1500.0), 1.5) ])  // a real closure is sharper than Rosenberg's: lift the top
+    var out = resonate(bright, f1, map(n) i: 70.0 + 30.0 * effort[i])
+    out = resonate(out, f2, map(n): 95.0)
+    out = resonate(out, f3, map(n): 150.0)
+    let top = add([ bandpass(src, 3400.0 * who.tract, 4.0), bandpass(src, 4300.0 * who.tract, 3.0), gain(highpass(src, 5000.0), 0.3) ])
+    out = highpass(add([ out, gain(top, 0.15 * peak(out) / max(0.0001, peak(top))) ]), 90.0)
+    // frication (an 's', a 't' burst), beside the tract
+    let s = mul(bandpassc(highpass(noise(n), 1500.0), fc, 2.2), fric)
+    out = add([ out, gain(s, 0.25 * peak(out) / max(0.05, peak(s))) ])
     return out
 
-def human(kind:string, base = 172.0) -> [float]:
-    let b = base * j(0.94, 1.06)
-    if kind == "select": return word([ Syllable { "e", 0.18, 0.95, 1.15 } ], b)  // "eh?" (rising: a question)
-    if kind == "ack":
-        return switch randbelow(3):
-            case 0: word([ Syllable { "u", 0.14, 1.1, 0.9 } ], b)                                             // "hup"
-            case 1: word([ Syllable { "a", 0.12, 1.2, 1.05 }, Syllable { "o", 0.2, 1.0, 0.8 } ], b)           // "ha-ho"
-            default: word([ Syllable { "i", 0.07, 1.1, 1.15 }, Syllable { "a", 0.2, 1.15, 0.9 } ], b, false)  // "yah"
-    return word([ Syllable { "a", 0.45, 1.25, 0.6 } ], b, false)                                              // a falling cry
+// The man at this take, in turn, so neighbouring takes differ.
+let human_turn = [ 0, 0, 0 ]  // select, ack, die
+
+def human_keys(kind:string, n:int, w:float) -> [Key]:
+    if kind == "select":
+        switch n % 4:
+            case 0: return [ K(0.0, "m", 1.0, 0.0, 0.3), K(0.04 * w, "m", 1.0, 0.9, 0.3), K(0.2 * w, "m", 1.3, 0.9, 0.3),
+                      K(0.27 * w, "m", 1.35, 0.0, 0.3) ]                                                                                // "hm?"
+            case 1: return [ K(0.0, "y", 1.1, 0.0, 0.35), K(0.03, "y", 1.1, 0.8, 0.35), K(0.1 * w, "e", 1.05, 1.0, 0.4),
+                      K(0.2 * w, "e", 1.3, 1.0, 0.4), K(0.25 * w, "s", 1.35, 0.9, 0.3), K(0.38 * w, "s", 1.35, 0.0, 0.3) ]   // "yes?"
+            case 2: return [ K(0.0, "ha", 1.0, 0.0, 0.35), K(0.03, "ha", 1.0, 0.4, 0.35), K(0.08 * w, "a", 1.0, 1.0, 0.4),
+                      K(0.16 * w, "a", 1.1, 1.0, 0.4), K(0.27 * w, "I", 1.4, 0.9, 0.4), K(0.33 * w, "I", 1.45, 0.0, 0.3) ]  // "aye?"
+            default: return [ K(0.0, "y", 1.05, 0.0, 0.35), K(0.03, "y", 1.05, 0.8, 0.35), K(0.11 * w, "e", 1.0, 1.0, 0.4),
+                       K(0.24 * w, "ae", 1.3, 1.0, 0.4), K(0.32 * w, "uh", 1.35, 0.0, 0.3) ]                                      // "yeah?"
+    elif kind == "ack":
+        switch n % 5:
+            case 0: return [ K(0.0, "hU", 1.55, 0.0, 0.7), K(0.04, "hU", 1.55, 0.7, 0.7), K(0.09 * w, "U", 1.6, 1.0, 0.75),
+                      K(0.17 * w, "U", 1.45, 1.0, 0.7), K(0.21 * w, "_p", 1.35, 0.0, 0.6) ]                                    // "hup!"
+            case 1: return [ K(0.0, "a", 1.5, 0.0, 0.7), K(0.02, "a", 1.55, 1.0, 0.75), K(0.13 * w, "a", 1.5, 1.0, 0.75),
+                      K(0.27 * w, "I", 1.2, 0.8, 0.6), K(0.33 * w, "I", 1.1, 0.0, 0.5) ]                                       // "aye!"
+            case 2: return [ K(0.0, "hi", 1.6, 0.0, 0.8), K(0.04, "hi", 1.6, 0.6, 0.8), K(0.08 * w, "y", 1.7, 0.9, 0.85),
+                      K(0.14 * w, "a", 1.75, 1.0, 0.9), K(0.26 * w, "a", 1.4, 1.0, 0.8), K(0.33 * w, "a", 1.25, 0.0, 0.6) ] // "hyah!"
+            case 3: return [ K(0.0, "ho", 1.5, 0.0, 0.7), K(0.04, "ho", 1.5, 0.6, 0.7), K(0.09 * w, "o", 1.55, 1.0, 0.75),
+                      K(0.22 * w, "U", 1.3, 0.9, 0.65), K(0.3 * w, "u", 1.2, 0.0, 0.5) ]                                       // "ho!"
+            default: return [ K(0.0, "r", 1.45, 0.0, 0.65), K(0.03, "r", 1.45, 0.8, 0.65), K(0.1 * w, "a", 1.55, 1.0, 0.75),
+                       K(0.2 * w, "I", 1.35, 0.9, 0.7), K(0.24 * w, "_t", 1.3, 0.0, 0.6), K(0.27 * w, "_t", 1.3, 0.0, 0.6),
+                       K(0.275 * w, "t", 1.3, 0.8, 0.6), K(0.31 * w, "t", 1.3, 0.0, 0.6) ]                                     // "right!"
+    switch n % 4:
+        case 0: return [ K(0.0, "ha", 1.8, 0.0, 0.9), K(0.03, "ha", 1.8, 0.7, 0.9), K(0.07, "a", 2.0, 1.0, 1.0, 0.1),
+                  K(0.4 * w, "a", 1.6, 0.9, 0.9, 0.2), K(0.62 * w, "uh", 1.0, 0.6, 0.5, 0.8), K(0.7 * w, "ha", 0.9, 0.3, 0.2),
+                  K(0.85 * w, "ha", 0.9, 0.0, 0.1) ]                                                                          // "aaagh..."
+        case 1: return [ K(0.0, "uh", 1.4, 0.0, 0.8, 0.3), K(0.02, "uh", 1.4, 1.0, 0.8, 0.3), K(0.1, "uh", 1.2, 0.8, 0.7, 0.4),
+                  K(0.13, "uh", 1.2, 0.0, 0.6), K(0.2, "a", 1.9, 0.0, 0.9), K(0.23, "a", 1.95, 1.0, 1.0, 0.15),
+                  K(0.55 * w, "a", 1.4, 0.8, 0.8, 0.3), K(0.75 * w, "uh", 0.9, 0.4, 0.4, 0.9), K(0.82 * w, "uh", 0.85, 0.0, 0.3, 0.9) ] // "ugh, aah..."
+        case 2: return [ K(0.0, "O", 1.9, 0.0, 0.9), K(0.025, "O", 1.95, 1.0, 1.0, 0.1), K(0.3 * w, "O", 1.7, 1.0, 0.9, 0.2),
+                  K(0.55 * w, "U", 1.2, 0.7, 0.7, 0.6), K(0.66 * w, "U", 0.9, 0.0, 0.4, 0.9), K(0.72 * w, "hU", 0.9, 0.25, 0.2),
+                  K(0.86 * w, "hU", 0.9, 0.0, 0.1) ]                                                                          // "ohhh..."
+        default: return [ K(0.0, "a", 1.6, 0.0, 1.0, 0.5), K(0.02, "a", 1.7, 1.0, 1.0, 0.5), K(0.25 * w, "a", 1.8, 1.0, 1.0, 0.35),
+                   K(0.45 * w, "er", 1.3, 0.8, 0.8, 0.5), K(0.6 * w, "er", 0.9, 0.0, 0.5, 0.9) ]                              // "aargh"
+
+// What a man says: picked ("hm?", "yes?", "aye?", "yeah?"), ordered ("hup!", "aye!", "hyah!", "ho!", "right!"), dying (a
+// strained cry that breaks into creak and a last breath). deep lowers the pitch (a centaur).
+def human(kind:string, deep = 1.0) -> [float]:
+    let ix = if kind == "select": 0 elif kind == "ack": 1 else: 2
+    let n = human_turn[ix]
+    human_turn[ix] = n + 1
+    let who = speakers[n % speakers.length]
+    let base = who.f0 * deep * j(0.97, 1.03)
+    let w = j(0.95, 1.05)  // a little faster or slower
+    return reverb(soft_clip(normalize(speak(human_keys(kind, n, w), who, base), -3.0), 1.2), 0.15, 0.1)
 
 // A human voice, deeper, with a hoof stamping under the order.
 def centaur(kind:string) -> [float]:
-    let v = human(kind, 135.0)
+    let v = human(kind, 0.8)
     if kind != "ack": return v
     let hoof = sinec(curve(seconds(0.12)) t: 70.0 + 60.0 * exp(-t * 30.0))
     let stamp = add([ mul(hoof, decay(seconds(0.12), 35.0)), gain(mul(lowpass(noise(seconds(0.06)), 600.0), decay(seconds(0.06), 80.0)), 0.5) ])
@@ -199,7 +368,7 @@ def hummingbird(kind:string) -> [float]:
 
 let creatures = [ "frog", "rat", "human", "spider", "beetle", "pony", "centaur", "capybara", "hummingbird", "bear" ]
 let voice_kinds = [ "select", "ack", "die" ]
-let voice_takes = [ 2, 3, 2 ]
+let voice_takes = [ 4, 5, 4 ]
 
 def voice_take(creature:string, kind:string) -> [float]:
     return switch creature:

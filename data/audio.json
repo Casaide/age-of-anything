@@ -55,7 +55,7 @@
     "shell_boom": {"takes": 3, "bus": "Sfx", "gap_ms": 120, "voices": 3},
     "shell_hit": {"takes": 3, "bus": "Sfx", "gap_ms": 120, "voices": 3}
   },
-  "voices": {"kinds": {"select": 2, "ack": 3, "die": 2}, "gap_ms": 400, "die_gap_ms": 700},
+  "voices": {"kinds": {"select": 4, "ack": 5, "die": 4}, "gap_ms": 400, "die_gap_ms": 700},
   "music": {
     "stems": ["pluck", "drums", "flute", "drone", "horns", "battle"],
     "pieces": {"theme": 83.478, "hearth": 80.0, "march": 68.571},
