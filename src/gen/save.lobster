@@ -474,6 +474,11 @@ class WorldSave:
     slow_ids:[int]
     slow_pcts:[int]
     t_wade:[int]
+    frozen_ids:[int]
+    frozen_until:[int]
+    reveals:[int]
+    secret_cells:[int]
+    secret_known:[int]
     wear:[int]
     tr_every:int
     tr_add:int
@@ -1043,6 +1048,11 @@ def world_bytes(bots:[Bot]) -> string:
         slow_ids,
         slow_pcts,
         t_wade,
+        frozen_ids,
+        frozen_until,
+        reveals,
+        secret_cells,
+        secret_known,
         wear,
         tr_every,
         tr_add,
@@ -1625,6 +1635,11 @@ def load_world_bytes(data:string) -> [Bot]:
     slow_ids = s.slow_ids
     slow_pcts = s.slow_pcts
     t_wade = s.t_wade
+    frozen_ids = s.frozen_ids
+    frozen_until = s.frozen_until
+    reveals = s.reveals
+    secret_cells = s.secret_cells
+    secret_known = s.secret_known
     wear = s.wear
     tr_every = s.tr_every
     tr_add = s.tr_add
