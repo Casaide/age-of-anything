@@ -39,7 +39,7 @@ def in_panel(m:float2) -> bool: return m.x >= panel_rect.x and m.y >= panel_rect
 def cost_words(c:[int]) -> string:
     let parts = []::string
     for(c) v, n:
-        if v > 0: parts.push("{v} {resource_names[n]}")
+        if v > 0: parts.push("{v} {good_look(n).title.lowercase()}")
     return concat_string(parts, ", ")
 
 def age_name(age:int) -> string:
@@ -102,7 +102,7 @@ def names_list(names:[string], most:int) -> string:
 def short_of(cost:[int]) -> string:
     let parts = []::string
     for(cost) c, r:
-        if stock[r][ME] < c: parts.push("{c - stock[r][ME]} {resource_names[r]}")
+        if stock[r][ME] < c: parts.push("{c - stock[r][ME]} {good_look(r).title.lowercase()}")
     return if parts.length: "!Not enough resources: short {concat_string(parts, ", ")}" else: ""
 
 // Why the building bi can't research r (or age up, r -1) now: "" when it can.
@@ -181,7 +181,7 @@ def building_tip(k:int) -> string:
     if bt_pop[k] > 0: rows.push("Houses {bt_pop[k]}")
     let takes = []::string
     for(bt_drop[k]) d, r:
-        if d == 1: takes.push(resource_names[r].lowercase())
+        if d == 1: takes.push(good_look(r).title.lowercase())
     if takes.length: rows.push("Takes in: " + concat_string(takes, ", "))
     for(ages_list) a:
         if a.age > ages[ME] and contains(a.needs[ME], k): rows.push("+Needed to reach the {age_name(a.age)}")
@@ -699,7 +699,7 @@ def draw_panel():
             if t_worker[k] != 0:
                 let own = lua_task_name(i)  // (a pack's own task: going to eat, resting hungry)
                 var line = if own != "": own else: TASK_NAMES[clamp(u_task[i], 0, TASK_NAMES.length - 1)]
-                if u_carry[i] > 0 and u_carry_kind[i] > 0: line += " ({u_carry[i]} {resource_names[u_carry_kind[i] - 1]})"
+                if u_carry[i] > 0 and u_carry_kind[i] > 0: line += " ({u_carry[i]} {good_look(u_carry_kind[i] - 1).title.lowercase()})"
                 info.push(line)
             elif t_animal[k] == 0: info = card_lines(k)
             if holds(i) > 0 and u_owner[i] == ME: info.insert(0, "{riders(i)} / {holds(i)} aboard")  // (a siege tower's riders, #177)

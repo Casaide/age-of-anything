@@ -3,7 +3,7 @@
 // per good with the good's icon (icons/res_<id>.png) or, for a good with none (a pack's own), its initial in its colour,
 // big; the amount under it and the good's name at the foot. The town's hub (the storehouse) shows every good it can keep,
 // those it has none of dimmed, so what's missing shows too. Hovering a well names the good. Resources' names, initials and
-// colours come from resources.json (a pack's merged in).
+// colours come from resources.json (a pack's merged in), and so do the names and descs the panel and top bar write (#250).
 // Imported by game.lobster before the panel.
 
 let GOOD_W = 84.0  // a well, in UI px (times hud_s())
@@ -14,8 +14,10 @@ class GoodLook:
     title:string
     short:string
     colour:float4
+    desc:string  // what it's for (resources.json desc), in its top bar tip (#250)
 
 var goods_looks = []::GoodLook
+var goods_looks_for = ""                       // the mods and goods they were read for: another match's mods may name them otherwise (#250)
 let goods_icons = dictionary<string, int>(16)  // a good's icon: 1 there is one, 0 there isn't (tb_icon falls back to another)
 
 def good_has_icon(r:int) -> bool:
@@ -27,16 +29,21 @@ def good_has_icon(r:int) -> bool:
     return got == 1
 
 def good_look(r:int) -> GoodLook:
-    if goods_looks.length != num_resources:
+    let key = concat_string(lib_mods, ",") + "|" + concat_string(resource_names, ",")
+    if goods_looks.length != num_resources or goods_looks_for != key:
         goods_looks = []
+        goods_looks_for = key
         let rd = at(lib_data("resources.json"), "resources")
         for(resource_names) id:
-            var found = GoodLook { id, id.substring(0, 1).uppercase(), float4_1 }
+            var found = GoodLook { id, id.substring(0, 1).uppercase(), float4_1, "" }
             for(rd.a) e:
                 if gstr(e, "id", "") == id:
-                    found = GoodLook { gstr(e, "name", id), gstr(e, "short", found.short), hex4(gstr(e, "colour", "#ffffff")) }
+                    found = GoodLook { gstr(e, "name", id), gstr(e, "short", found.short), hex4(gstr(e, "colour", "#ffffff")), gstr(e, "desc", "") }
             goods_looks.push(found)
     return goods_looks[r]
+
+// A good's desc as its top bar tip ends: ". <desc>", or nothing.
+def good_desc(r:int) -> string: return if good_look(r).desc != "": ". " + good_look(r).desc else: ""
 
 // What building b shows: the goods it holds (resource, amount), in resource order; the hub also those it can keep but
 // has none of (amount 0). None outside a stocked economy.
