@@ -150,8 +150,10 @@ local function look()
   return builders, idle, fetching
 end
 
--- How many may build site b at once: one till its goods are all in (till then the carriers are needed), then per_site.
+-- How many may build site b at once: one till its goods are all in (till then the carriers are needed), then per_site;
+-- a road or a field cell always one (the genre's: one builder digs and lays a cell, RULES.md C3, C5).
 local function most_at(b)
+  if bt_road(b_kind(b)) >= 0 or bt_drag(b_kind(b)) then return 1 end
   if b_is_site(b) and site_permille(b) >= 1000 then return per_site end
   return 1
 end
