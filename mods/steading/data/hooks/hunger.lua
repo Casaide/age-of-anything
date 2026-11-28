@@ -7,7 +7,8 @@
 -- sitting; a food fills its share of the bar (foods: [name, percent]), and they get up once full or once the inn has
 -- nothing more for them. At a store a meal is one food, eaten at the door. Then they go back to the job they left. A
 -- hungry unit that isn't eating works only economy.hunger.starving_pct of the time, and not at all once its bar is
--- empty. Inns keep their holds of the foods topped up, by carriers.
+-- empty; with economy.hunger.dies, a unit whose bar runs out dies (the genre's starving, RULES.md F4). Inns keep their
+-- holds of the foods topped up, by carriers.
 
 T_EAT = 100    -- our own task: going to eat (the engine's tasks end at T_CARRY, and its work leaves others be)
 T_FAINT = 101  -- our own task: a hungry unit resting this tick from its job (it takes it up again next tick)
@@ -21,6 +22,7 @@ local start_pct = hc.start_pct or 100
 local jitter_pct = hc.jitter_pct or 0
 local starving = hc.starving_pct or 100
 local eat_ticks = (hc.eat_secs or 0) * TICK_HZ
+local dies = hc.dies == true
 
 local foods = {}  -- the foods, the most filling first: their resources, and the ticks of the bar each fills
 local fills = {}
@@ -185,28 +187,40 @@ local function get_up(i, b)
   back_from_meal(i)
 end
 
--- Unit i at the table: one food each eat_ticks, then up once it's full or the inn has nothing more for it.
-local function sit(i, b)
-  set_u_moving(i, 0)
-  set_u_work(i, u_work(i) + 1)
-  if u_work(i) < eat_ticks then return end
-  set_u_work(i, 0)
+-- One food for unit i at its inn's table, the most filling it hasn't had at this sitting: "eat" again while it isn't
+-- full and the inn has more for it, else nil (it gets up).
+local function one_food(i)
+  local b = building_index(u_target(i))
+  if b < 0 then return nil end
   local mask = unit_get(col_seat, i) - 1
   local j = next_food(b, mask)
-  if j then
-    hold_take(b, foods[j], 1)
-    set_used(i, used(i) - fills[j])
-    mask = mask | (1 << (j - 1))
-    unit_set(col_seat, i, mask + 1)
-    if used(i) > 0 and next_food(b, mask) then return end
-  end
-  get_up(i, b)
+  if not j then return nil end
+  hold_take(b, foods[j], 1)
+  set_used(i, used(i) - fills[j])
+  mask = mask | (1 << (j - 1))
+  unit_set(col_seat, i, mask + 1)
+  if used(i) > 0 and next_food(b, mask) then return "eat" end
+  return nil
+end
+
+-- At the inn's table (creel's process{}: its state is the "table_phase" and "table_at" columns): a food each eat_secs,
+-- then up. One whose job was changed under it (count_seated) just leaves the table.
+local at_table = process{ name = "table", leave = function(i)
+  if u_task(i) == T_EAT then get_up(i, building_index(u_target(i))) end
+end, phases = {
+  { "eat", ticks = math.max(1, eat_ticks), next = one_food },
+} }
+
+local function sit(i, b)
+  set_u_moving(i, 0)
+  if not at_table.phase(i) then at_table.start(i) end  -- (seated in a save from before the table was a process)
+  at_table.step(i)
 end
 
 local function eat(i, places)
   local b = building_index(u_target(i))
   if unit_get(col_seat, i) > 0 then
-    if b < 0 then get_up(i, b) else sit(i, b) end
+    if b < 0 then at_table.stop(i) else sit(i, b) end
     return
   end
   if b < 0 or not has_meal(b) then  -- gone, or eaten bare on the way: somewhere else, or back to work hungry
@@ -229,6 +243,7 @@ local function eat(i, places)
       unit_set(COL_INSIDE, i, 1)
       building_set(col_seated, b, building_get(col_seated, b) + 1)
       set_u_work(i, 0)
+      at_table.start(i)
     elseif (tick() + i) % LOOK == 0 then  -- waiting for a seat: another inn with one free?
       local mine = places[u_owner(i) + 1]
       local other = -1
@@ -249,6 +264,7 @@ local function count_seated()
     if unit_get(col_seat, i) > 0 then
       local b = building_index(u_target(i))
       if u_task(i) ~= T_EAT or b < 0 then
+        if u_task(i) ~= T_EAT then at_table.stop(i) end  -- (its job isn't eating any more: it leaves the table as it is)
         unit_set(col_seat, i, 0)
         unit_set(COL_INSIDE, i, 0)
       else building_set(col_seated, b, building_get(col_seated, b) + 1) end
@@ -296,6 +312,7 @@ function hunger_tick()
       end
       local meal = used(i) + 1
       set_used(i, meal)
+      if dies and meal > life and u_hp(i) > 0 then hurt(i, u_hp(i)) end  -- (starved: it dies in this tick's blows)
       if u_task(i) == T_EAT then
         local b = building_index(u_target(i))
         if b < 0 or not has_meal(b) or unit_get(col_seat, i) == 0 then places = places or meal_places() end

@@ -319,6 +319,13 @@
    "min_tiles": 20,
    "sq_div": 50,
    "lin_pct": 50,
+   "currency": "gold",
+   "lot": 100,
+   "price_step": 5,
+   "price_low": 20,
+   "price_high": 500,
+   "sell_pct": 75,
+   "_market_doc": "the market (creel #189): it and bounties pay in currency; a lot is lot goods, its price moves price_step a trade between price_low and price_high, and a seller gets sell_pct of it",
    "note": "trade carts (src/sim/trade.gd): a cart takes goods from its home Market to another (yours or an ally's, at least min_tiles apart, centre to centre) and brings back d * d / sq_div + d * lin_pct / 100 gold a round trip, d the tiles between them (genre trade: the gold per trip grows faster than the distance); paid on arrival home, lost with the cart"
   }
  },

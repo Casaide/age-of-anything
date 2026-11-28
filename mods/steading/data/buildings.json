@@ -85,7 +85,7 @@
     "stone": 2
    },
    "holds": {
-    "wood": 8
+    "wood": 5
    },
    "offers": [
     "wood"
@@ -127,7 +127,7 @@
     "plank": 6
    },
    "holds": {
-    "stone": 8
+    "stone": 5
    },
    "offers": [
     "stone"
@@ -232,7 +232,7 @@
    },
    "holds": {
     "wood": 4,
-    "plank": 6
+    "plank": 5
    },
    "after": [
     "lumber_camp"
@@ -268,7 +268,8 @@
     "wood": 0,
     "stone": 1
    },
-   "build_time": 3,
+   "build_time": 7,
+   "_build_time_doc": "As in the genre: a builder digs a road cell in 3 steps and lays it in 3 more, each about 1.1 s (RULES.md C3, C5): 3.5 s each half",
    "foundation_pct": 50,
    "_foundation_pct_doc": "As in the genre: a road cell is dug for half its work before its stone is fetched, then laid (creel #192)",
    "age": 1,
@@ -336,7 +337,7 @@
     "stone": 2
    },
    "holds": {
-    "fish": 8
+    "fish": 5
    },
    "offers": [
     "fish"
@@ -568,7 +569,7 @@
    },
    "holds": {
     "pig": 2,
-    "sausage": 9
+    "sausage": 5
    },
    "staff": {
     "butcher": 1
@@ -624,7 +625,7 @@
     "grain"
    ],
    "holds": {
-    "grain": 8
+    "grain": 5
    },
    "offers": [
     "grain"
@@ -703,7 +704,7 @@
    ],
    "holds": {
     "grapes": 4,
-    "wine": 6
+    "wine": 5
    },
    "makes": {
     "in": {
@@ -783,7 +784,7 @@
     "time": 120
    },
    "holds": {
-    "grain": 6,
+    "grain": 5,
     "pig": 3
    },
    "staff": {
@@ -844,8 +845,8 @@
     "time": 44
    },
    "holds": {
-    "grain": 6,
-    "flour": 6
+    "grain": 5,
+    "flour": 5
    },
    "staff": {
     "miller": 1
@@ -897,7 +898,7 @@
    "holds": {
     "grain": 0,
     "flour": 4,
-    "bread": 8
+    "bread": 5
    },
    "staff": {
     "miller": 0,
@@ -1048,7 +1049,7 @@
     "stone": 4
    },
    "holds": {
-    "coal": 12
+    "coal": 5
    },
    "offers": [
     "coal"
@@ -1095,7 +1096,7 @@
     "stone": 4
    },
    "holds": {
-    "iron_ore": 12
+    "iron_ore": 5
    },
    "offers": [
     "iron_ore"
@@ -1142,7 +1143,7 @@
     "stone": 4
    },
    "holds": {
-    "gold_ore": 12
+    "gold_ore": 5
    },
    "offers": [
     "gold_ore"
