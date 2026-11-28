@@ -21,52 +21,6 @@ def throat(dur:float, pitch:[float], table:[float3], breath = 0.08, width = 0.35
     if dark > 0.0: out = lowpass(out, dark)
     return mul(out, env(n, attack, dur * 0.3, 0.8, release))
 
-// vowel formants (F1, F2, F3) for the humans and the centaurs; narrow enough to tell apart
-def vowel(v:string) -> [float3]:
-    return switch v:
-        case "a": [ p3(750.0, 10.0, 1.0), p3(1250.0, 12.0, 0.6), p3(2600.0, 12.0, 0.25) ]
-        case "u": [ p3(350.0, 10.0, 1.0), p3(850.0, 12.0, 0.3), p3(2300.0, 12.0, 0.1) ]
-        case "o": [ p3(500.0, 10.0, 1.0), p3(950.0, 12.0, 0.45), p3(2500.0, 12.0, 0.15) ]
-        case "e": [ p3(550.0, 10.0, 0.9), p3(1850.0, 12.0, 0.6), p3(2550.0, 12.0, 0.3) ]
-        default: [ p3(320.0, 10.0, 0.8), p3(2250.0, 12.0, 0.6), p3(2950.0, 12.0, 0.35) ]
-
-class Syllable:
-    v:string
-    dur:float
-    p0:float
-    p1:float
-
-// Syllables in one breath, cut by a stop. A shout, not a murmur: a breathy 'h' onset, a brighter pulse, pitch up around
-// 170 Hz.
-def word(syllables:[Syllable], base:float, stop = true) -> [float]:
-    let out = []::float
-    var at = 0.0
-    for(syllables) s, k:
-        let v = throat(s.dur, contour(base * s.p0, base * s.p1, s.dur), vowel(s.v), 0.05, 0.26, 0.0, 0.012, 0.05, if k == 0: 0.035 else: 0.0)
-        mix_into(out, v, seconds(at))
-        at += s.dur * 0.9
-    if stop:  // a lips-closed stop at the end
-        mix_into(out, gain(mul(bandpass(noise(seconds(0.02)), 900.0, 1.0), decay(seconds(0.02), 250.0, 0.001)), 0.3), seconds(at))
-    return out
-
-def human(kind:string, base = 172.0) -> [float]:
-    let b = base * j(0.94, 1.06)
-    if kind == "select": return word([ Syllable { "e", 0.18, 0.95, 1.15 } ], b)  // "eh?" (rising: a question)
-    if kind == "ack":
-        return switch randbelow(3):
-            case 0: word([ Syllable { "u", 0.14, 1.1, 0.9 } ], b)                                             // "hup"
-            case 1: word([ Syllable { "a", 0.12, 1.2, 1.05 }, Syllable { "o", 0.2, 1.0, 0.8 } ], b)           // "ha-ho"
-            default: word([ Syllable { "i", 0.07, 1.1, 1.15 }, Syllable { "a", 0.2, 1.15, 0.9 } ], b, false)  // "yah"
-    return word([ Syllable { "a", 0.45, 1.25, 0.6 } ], b, false)                                              // a falling cry
-
-// A human voice, deeper, with a hoof stamping under the order.
-def centaur(kind:string) -> [float]:
-    let v = human(kind, 135.0)
-    if kind != "ack": return v
-    let hoof = sinec(curve(seconds(0.12)) t: 70.0 + 60.0 * exp(-t * 30.0))
-    let stamp = add([ mul(hoof, decay(seconds(0.12), 35.0)), gain(mul(lowpass(noise(seconds(0.06)), 600.0), decay(seconds(0.06), 80.0)), 0.5) ])
-    return add([ v, delay_start(gain(stamp, 0.7), 0.02) ])
-
 // A croak: a low raspy pulse, lips-closed formants; the cry is a long falling 'wraak'.
 def frog(kind:string) -> [float]:
     let table = [ p3(340.0, 6.0, 1.0), p3(1000.0, 8.0, 0.3), p3(2100.0, 10.0, 0.06) ]
@@ -197,19 +151,18 @@ def hummingbird(kind:string) -> [float]:
     mix_into(out, chip(f * 1.1, f * 0.55, 0.28), 0)
     return out
 
-let creatures = [ "frog", "rat", "human", "spider", "beetle", "pony", "centaur", "capybara", "hummingbird", "bear" ]
+// (humans and centaurs speak real words: tools/voices renders them with a neural TTS, so they are not here)
+let creatures = [ "frog", "rat", "spider", "beetle", "pony", "capybara", "hummingbird", "bear" ]
 let voice_kinds = [ "select", "ack", "die" ]
-let voice_takes = [ 2, 3, 2 ]
+let voice_takes = [ 4, 5, 4 ]
 
 def voice_take(creature:string, kind:string) -> [float]:
     return switch creature:
         case "frog": frog(kind)
         case "rat": rat(kind)
-        case "human": human(kind)
         case "spider": spider(kind)
         case "beetle": beetle(kind)
         case "pony": pony(kind)
-        case "centaur": centaur(kind)
         case "capybara": capybara(kind)
         case "hummingbird": hummingbird(kind)
         default: bear(kind)

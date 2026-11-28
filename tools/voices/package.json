@@ -1,0 +1,11 @@
+{
+  "name": "age-of-anything-voices",
+  "private": true,
+  "description": "Renders the human and centaur voice lines with a local neural TTS (QVAC, Supertonic 2)",
+  "dependencies": {
+    "@qvac/logging": "0.1.1",
+    "@qvac/tts-onnx": "0.10.0",
+    "bare-fs": "^4.8.7",
+    "bare-path": "^3.1.3"
+  }
+}
