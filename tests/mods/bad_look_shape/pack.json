@@ -1,0 +1,8 @@
+{
+ "id": "bad_look_shape",
+ "name": "A broken mod (test)",
+ "version": "0.1.0",
+ "description": "A refusal fixture (run_tests g_mods, #259): a look's shape is two shapes at once (a box and a ball).",
+ "depends": ["age_of_anything@0.21"],
+ "data": "data"
+}

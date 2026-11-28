@@ -1,0 +1,21 @@
+{
+ "id": "look_example",
+ "name": "A building's own look (example)",
+ "version": "0.1.0",
+ "authors": [
+  "Claude (for Dominic)"
+ ],
+ "description": "An example of a mod that gives a building its own look from data, with no code: the house becomes a white prefab module with grey trim, lit windows, a team band and a mast, a stack of supply crates drawn in MagicaVoxel beside it (data/voxel/models/crates.vox, written by tools/crates.lobster), and while it's going up its site is a landing beacon of four lit pylons instead of a scaffold. The looks are data/voxel/buildings/prefab_module.json and beacon.json; docs/modding.md has the format. Original art.",
+ "license": "Same as the game",
+ "load_order": 100,
+ "depends": [
+  "age_of_anything@0.21"
+ ],
+ "data": "data",
+ "check": {
+  "rules": "anything",
+  "prompts": [
+   "sewer rats"
+  ]
+ }
+}

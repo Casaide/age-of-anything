@@ -1,0 +1,8 @@
+{
+ "id": "bad_look_vox",
+ "name": "A broken mod (test)",
+ "version": "0.1.0",
+ "description": "A refusal fixture (run_tests g_mods, #259): its look's shape is a .vox model the mod doesn't have.",
+ "depends": ["age_of_anything@0.21"],
+ "data": "data"
+}

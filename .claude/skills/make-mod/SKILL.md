@@ -33,11 +33,14 @@ Ask (or confirm from the request) and write it into the mod's README before any 
 3. Write the parts (data) and their voxel looks (`data/voxel/gear.json`: gear and the `parts` rules giving the parts
    it; `bodies/` for a new creature), words, rules and any creature/culture (`"extends"` a game one where it fits).
    Price every part against a game part doing the same job; never free, never special-cased.
+   Buildings of the mod's own look: `"look"` (and `"site_look"`) in `buildings.json`, the look as shapes and `.vox`
+   models in `data/voxel/buildings/<id>.json` (docs/modding.md 4b1; `mods/look_example`).
 4. Check:
    - `src/mod_check.sh <id>` (loads, refuses with a reason, lists the check prompts' rosters and who wears the mod's
      parts, prices them). Read every unit line against the mod's rules.
    - With the mod's own bodies: `lobster voxel_check.lobster` and `lobster voxel_proto.lobster -- - check` pass.
    - A plain prompt without the mod's words gets none of its parts.
+   - With building looks: `lobster mod_look_check.lobster -- <id> dump:<folder>` passes; look at every frame.
 5. Look: `lobster voxel_proto.lobster -- <out.ppm> legs <body> <gear>,...` (from `src/`); look at every picture at 3x and
    at game size before showing anyone. A squad in a match: `./play.sh lobby mods:<id> rules:anything "races:<prompt>|romans" watch mute shot:<png> at:<s>`.
 6. Pack (public only): `tools/mods/pack.sh <id>`.

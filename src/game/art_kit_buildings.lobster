@@ -77,8 +77,8 @@ def akb_hold(n:MNode?, b:Basis) -> MNode?:
 def akb_placed(arch:string, type:string, model:string, suffix:string) -> BSpec:
     let diagonal = suffix == "^d" or suffix == "^a"
     gate_span = 3.0 * (if diagonal: sqrt(2.0) else: 1.0)
-    let own = if model == "": building_spec(arch, type, AKB_TEAM) else: nil                                   // (an architecture with its own model of a mod's building, #125)
-    let spec = own or building_spec(arch, model_type(gobj(akb_bdata(), "buildings"), type), AKB_TEAM, model)  // (else the model of the one it extends, #58)
+    let own = if model == "": look_building(akb_bdata(), arch, type, AKB_TEAM) or building_spec(arch, type, AKB_TEAM) else: nil  // (a look from a pack's data, #259; an architecture with its own model of a mod's building, #125)
+    let spec = own or building_spec(arch, model_type(gobj(akb_bdata(), "buildings"), type), AKB_TEAM, model)                     // (else the model of the one it extends, #58)
     gate_span = 3.0
     assert spec
     var s = (if type == "house": AKB_HOUSE_SCALE else: 1.0) * akb_scale(arch, type)
@@ -187,7 +187,16 @@ var akb_cache_frames = []::AkbFrame
 var akb_cache_stem = ""  // the look being baked ("" while not recording)
 
 let AKB_VERSION = 5  // the game's own bakes of buildings, beside Creel's BAKE_VERSION (5: the mound as blunt termite towers in mud lifts, each lift its own tint, #205; 4: site windows dark until finished, #208; 3: thatch laid in courses, #197; 2: Steading's set in textured courses, #156; 1: the roof goes on last at sites, #155)
-def akb_stem_in(dir:string, name:string) -> string: return dir + "/b" + sha256_text("{BAKE_VERSION}.{AKB_VERSION}|building|{name}|k {ART_K}|ruin {RUIN_LOOK}").substring(0, 20)
+def akb_stem_in(dir:string, name:string) -> string: return dir + "/b" + sha256_text("{BAKE_VERSION}.{AKB_VERSION}|building|{name}|k {ART_K}|ruin {RUIN_LOOK}{akb_look_key(name)}").substring(0, 20)
+
+// A look from a pack's data (#259) in its bakes' key: what it's made of, so a changed look bakes again ("" for the
+// game's own models: their keys are as they were).
+def akb_look_key(name:string) -> string:
+    let p = tokenize(name, ":", "")
+    if p.length < 2: return ""
+    let type = tokenize(tokenize(p[1], "#", "")[0], "^", "")[0]
+    let k = look_key(akb_bdata(), type, p[0])
+    return if k == "": "" else: "|look {k}"
 def akb_stem(name:string) -> string: return akb_stem_in(bake_cache_dir, name)
 
 // A look from the shipped bakes or the cache, if it's there (its frames, Look and BFx in place): whether it was.
@@ -332,10 +341,15 @@ def akb_bake_look(arch:string, type:string, model:string, suffix:string):
         bld_turn = 0.0
         lk.turns = map(TURN_FRAMES) k: "{name}:turn{k}"
     akb_split_shadows = false
+    let sites = if model == "": site_looks_of(akb_bdata(), type, arch) else: []
     for(4) st:
-        let p = akb_placed(arch, type, model, suffix)
-        akb_hold_back(p.body, st)
-        akb_keep("{name}:stage{st}", p.body, true)
+        // (a site look of its own, #259: a stage each, the last kept; else the building held back by height)
+        let site = if sites.length: look_spec(sites[min(st, sites.length - 1)], AKB_TEAM) else: nil
+        if site: akb_keep("{name}:stage{st}", site.body, true)
+        else:
+            let p = akb_placed(arch, type, model, suffix)
+            akb_hold_back(p.body, st)
+            akb_keep("{name}:stage{st}", p.body, true)
     // Broken up (D-171): battered, breaking, collapsed, and the ruin it leaves (game/ruin.lobster); not for walls
     // and gates, nor what has a near layer.
     if not spec.arms.length and not op and fronts == 0:
@@ -372,7 +386,7 @@ def akb_road_plan(type:string) -> bool:
 def akb_looks_of(arch:string, type:string) -> [[string]]:
     let d = akb_bdata()
     let out = [ [ "", "" ] ]
-    let by_age = gobj(gobj(gobj(d, "age_looks"), arch), type)
+    let by_age = if look_of(d, type, arch) != "": jobj() else: gobj(gobj(gobj(d, "age_looks"), arch), type)  // (a look of its own wears it in every age, #259)
     for(by_age.keys) age: out.push([ as_str(at(by_age, age)), "@" + age ])
     let nv = gint(gobj(d, "variants"), type, 1)
     for(nv - 1) v: out.push([ "", "#{v + 1}" ])

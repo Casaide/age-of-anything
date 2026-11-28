@@ -1,0 +1,8 @@
+{
+ "id": "look_misfit",
+ "name": "Looks that load but do not fit (test)",
+ "version": "0.1.0",
+ "description": "A fixture for mod_look_check (#259): its looks are sound data, but made, one reaches past the house footprint and one floats above the ground; the check must say so.",
+ "depends": ["age_of_anything@0.21"],
+ "data": "data"
+}

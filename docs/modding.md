@@ -142,7 +142,7 @@ its own body (a part in the mod's `parts.json`) in races with one of those tags.
 
 Taking a building out takes its research with it, an age stops asking for it, and the bots skip what
 asked for it. The rest is refused at load with the reason: no `hub` or `housing` building left, `trains` naming a line no
-roster has, a new building without `extends` (it uses that one's model; new models come later), ages that don't run 1, 2, 3 at
+roster has, a new building without `extends` (it uses that one's model, unless it has a `look` of its own: 4b1), ages that don't run 1, 2, 3 at
 real buildings, research at a building that isn't there, a sound without `takes`.
 
 Sounds: `<mod>/audio/sfx/<name>_<take>.wav` (also `voice/`, `music/`), used before the game's file of that name. A new sound
@@ -153,6 +153,63 @@ signature, so a sound never changes a race key.
 In a network match everyone needs the same mods: a joiner who differs is turned away, told which mod. A save needs the
 mods it was made with: start the game with them, and the Load page says which. `mods/scifi_short` is the example: infantry only, two ages:
 `./play.sh lobby mods:scifi_test,scifi_short rules:short`. `src/test_mod_match.lobster` plays it to the end.
+
+## 4b1. A building's own look
+
+A building can wear a model of the mod's own, from data, with no code (#259). In `data/buildings.json`:
+
+```json
+"house": {"look": "prefab_module", "site_look": "beacon"}
+```
+
+- `look` names `data/voxel/buildings/<id>.json`. By architecture: `{"future": "hab_a", "*": "hab_b"}` (`*` for the rest).
+  A building with a look wears it in every age (no `age_looks`); its variants are the look turned and mirrored.
+- `site_look` is what its site shows while it goes up, instead of the look held back by height with a scaffold round
+  it: one look for every stage, or a list, a stage each (four stages; the last one named is kept): a landing beacon, a
+  marker, a crate. Without it, the look's own stages are used (its parts by height, the roof and lit parts last).
+- A look and its models are in the mod's signature (a changed look is a different mod in network play) and in its
+  bakes' key (it bakes again, once, into `bake_cache/`; the shipped `baked/` stays the game's). A look that can't be made
+  in play falls back to the model of the building it `extends`, with a log line.
+
+A look file, in world units: a tile is 1, y is up, the footprint's middle is the origin, and +z (the door's side) faces
+the camera. A 2-tile house spans -1 to 1 on x and z; it may reach 0.15 past that (eaves, steps), not more.
+
+```json
+{
+ "materials": {
+  "hull": {"rgb": "#e6e6e1", "rough": 0.5, "metal": 0.0},
+  "stone_grey": {"rgb": "#a0a0a0", "base": "stone"},
+  "lamp": {"rgb": "#ffb040", "glow": true}
+ },
+ "shapes": [
+  {"box": [0, 0.37, 0], "size": [1.5, 0.58, 1.15], "mat": "hull"},
+  {"box": [0, 0.69, 0], "size": [1.58, 0.07, 1.23], "mat": "stone_grey", "roof": true},
+  {"model": "crates.vox", "at": [0.72, 0, 0.84], "voxel": 0.03125, "mats": {"3": "team", "#ffb040": "lamp"}}
+ ],
+ "door": [0, 0, 0.6],
+ "lights": [[0.45, 0.4, 0.55]],
+ "doorway": [0, 0.08, 0.54, 0.28, 0.4]
+}
+```
+
+- **Materials:** the look's own (`rgb`; `rough` and `metal`; `glow` lights it and it stays dark on a site; `base` tints
+  one of the game's textured ones), `team` (the player's colour), or the game's own by name: `wood`, `stone`, `mud`,
+  `tin`, `brick`, `plaster`, `terracotta`, `terracotta_dark`, `felt`, `weave`, `thatch`.
+- **Shapes**, each with `mat`, and `rot` ([x, y, z] degrees) and `scale` where it takes them:
+  `box` (its middle; `size`), `cyl` (its middle; `r`, or `[top, bottom]`; `h`; `sides`), `ball` (`r`), `dome` (a half
+  ball standing on its point; `r`), `rod` (from it `to` another point; `r` or `[from, to]`), `slab` (a flat shape:
+  `points` [x, y] in its plane, `thick` along z), `arch` (a curved band: `span` and `rise` inside, `band` thick, `depth`
+  deep; turn it with `rot`), and `model` (a MagicaVoxel model in the mod's `data/voxel/models/`, its bottom middle `at`
+  the point, `voxel` world units a voxel (1/32 by default), MagicaVoxel's z up and its front (-y) to +z; `mats` maps a
+  palette index (`"3"`) or colour (`"#rrggbb"`) to a material; other colours are used as they are, emissive ones glow).
+  `"roof": true` marks a part that goes on last.
+- **Points:** `door` (and `window`: which sides a variant may turn away), `smoke` and `lantern` (a chimney's smoke, a
+  lamp), `lights` (glows drawn over the bake at night), `doorway` (`[x, y, z, width, height]`: where units go in).
+
+A broken look (a key, shape or material it doesn't know, a missing `.vox`) refuses the mod at load, with the reason.
+`lobster mod_look_check.lobster -- <id> [dump:<folder>]` (in `src/`) checks the rest: each look stands on the ground
+inside its footprint, bakes quickly with the team's colour where its data puts it, and goes up stage by stage with
+nothing floating; `dump:` saves every frame as a PNG to look at. `mods/look_example` is the example.
 
 ## 4b2. Icons
 
@@ -197,6 +254,7 @@ the mods (and their data) it was made with.
 - [ ] Words for the prompts (era words with a note and a substitute); rules open the era
 - [ ] `pack.json`: version, depends (the game, `age_of_anything@0.21`, and any other mods), eras, check prompts
 - [ ] `src/mod_check.sh <id>`: loaded
+- [ ] Buildings with a `look`: `mod_look_check.lobster -- <id>` passes, and the frames looked at (`dump:`)
 - [ ] Looked at close up and at game size; firing if it shoots
 - [ ] A race without the mod's words gets none of it (`races.lobster -- mods:<id> anything` on a plain prompt)
 - [ ] `tools/mods/pack.sh <id>` (public mods only)

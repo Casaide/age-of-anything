@@ -149,7 +149,7 @@ data/            the data contract; mods are just more of this
   tech.json, ai.json   ages, research, line upgrades; the bots (levels easy, normal, hard)
   maps/*.json      maps: ASCII rows + legend into terrain.json, start tiles
   voxel/           the voxel units: bodies, gear, holds, materials, the part-to-gear rules (a mod adds its own);
-                   bodies/siege.*.json written by src/voxel_engines_gen.lobster; buildings/ an experiment (not loaded)
+                   bodies/siege.*.json written by src/voxel_engines_gen.lobster; buildings/ an experiment (not loaded; a mod's buildings/<id>.json is a building's look, #259)
 creel/           the engine (a git submodule, Casaide/creel): the sim and bots, packs, the voxel builder, drawing, net, the synth
 src/             the game, in Lobster, on Creel (the lib/, view/, net/ named below are in creel/src/, as are parts of gen/, model/, game/); run everything from here (paths are ../data, ../assets)
   game.lobster     the game: the window, the match, the view, input; game/ its pieces (lobby: title, battle setup,
