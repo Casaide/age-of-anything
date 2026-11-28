@@ -25,9 +25,11 @@ Rules the sounds follow:
 3. **Never the same twice.** Short sounds have 2-4 takes played round-robin, with a little
    pitch jitter in the game on top.
 4. **The creatures talk.** A race's units answer with their creature's voice: frogs croak, rats
-   squeak, humans grunt, beetles clack and buzz, spiders chitter, ponies whinny, centaurs grunt
-   and stamp, capybaras chirrup. Three kinds: `select`, `ack` (an order heard), `die`. One
-   voice at a time, only your own side. This is where the game's premise shows in sound.
+   squeak, beetles clack and buzz, spiders chitter, ponies whinny, capybaras chirrup; humans and
+   centaurs speak real words (a local neural TTS, `tools/voices/render.py`). Three kinds: `select`,
+   `ack` (an order heard), `die`. One voice at a time, only your own side. A family (or a race)
+   with its own `"voice"` uses that set instead of its creature's, so a mod's culture can say its
+   own lines: it ships `audio/voice/<voice>_<kind>_<take>.wav` in its pack. This is where the game's premise shows in sound.
 5. **The stings are in the music's key.** Age-up, victory, defeat, alarm, trained, built and
    research use the music's own instruments (horn, lute, drums, a tongue drum, a bronze bell)
    in D, so they land inside the theme instead of on top of it.
@@ -92,7 +94,7 @@ src/audio/
   instruments.lobster  pluck (Karplus-Strong, tuned), flute, horn, war horn, drone, frame drum,
                   low drum, shaker, bell (wood / bronze), note_hz()
   sfx.lobster     every effect as a recipe; the table at its end says takes and peak level
-  voices.lobster  the creature voices (a glottal pulse through formants, plus animal noisemakers)
+  voices.lobster  the animal voices (a glottal pulse through formants, plus animal noisemakers)
   music.lobster   the theme: notes as text, the stems
   music_hearth.lobster, music_march.lobster   the other two pieces; score.lobster what the three share
 src/render_audio.sh, render_audio.lobster   write assets/audio/{sfx,voice,music}, 4 at once; music goes through ffmpeg to Ogg Vorbis
@@ -102,7 +104,8 @@ assets/audio/
   voice/<voice>_<kind>_<take>.wav
   music/<piece>_<stem>.ogg     stereo loops, 160 kb/s (theme, hearth, march)
 data/audio.json                buses, every sound's takes / bus / gap / voices, the music mixes
-data/creatures.json            each creature's `voice` (the voice file set it uses)
+data/creatures.json            each creature's `voice` (the voice file set it uses); a family's `voice` overrides it
+tools/voices/                  the human and centaur lines: a local neural TTS (QVAC, Supertonic 3), lines in tools/voices/lines.txt, WAVs committed
 src/game/audio.lobster         the game's sound: play_sound(), say(), music_start()/music_tick(), ambience_start()/ambience_tick()
 ```
 
@@ -154,7 +157,7 @@ sim's events) plays:
 - An engine rolling has its own loop now, `cart_roll` (#169): wooden rim joints knocking round, a stone now and then, a
   hub creak, a low rumble, kept quiet under the mix. It can't follow the unit's speed (no pitch control).
 - **Nobody has listened yet.** Every sound was checked by numbers and spectrograms, not ears.
-  The creature voices are the experimental part: synthetic throats may read as cheap. Dominic
+  The synthetic human voices read as cheap, so humans and centaurs now use a TTS. Dominic
   listens first; recipes are small, so a bad one is a quick change.
 - A night / swamp / sewer ambience chosen by the map or the race's architecture.
 - Unit voices by **size and culture** (a giant frog croaks lower; a Roman says a word), and a
