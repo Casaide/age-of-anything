@@ -60,8 +60,6 @@ def tb_age_name(age:int) -> string:
         if gint(a, "age", 0) == age: return gstr(a, "name", "Age {age}")
     return "Age {age}"
 
-def tb_cap(s:string) -> string: return if s.length: s.substring(0, 1).uppercase() + s.substring(1, s.length - 1) else: s
-
 // The bar (draw_hud draws it; clicks on it don't reach the world: panel_click).
 def draw_topbar(speed:float, paused:bool):
     // The texts first, then the row laid out to fit the window (game/topbar_fit: the name cut, or the scale, if not).
@@ -133,7 +131,7 @@ def draw_topbar(speed:float, paused:bool):
         tb_text(float2 { nx + 17.0 * s, y + rows.work }, string(total), int(15.0 * s), TB_WORK * float4 { 1.0, 1.0, 1.0, a }, 1)
         if tb_over(float2 { x, y }, float2 { res_w[n], ph }):
             let parts = map(verbs[r]) v, k: "{counts[r][k]} {v}"
-            tb_tip = "{tb_cap(resource_names[r])}: " + (if total > 0: concat_string(parts, ", ") else: "nobody on it")
+            tb_tip = "{good_look(r).title}: " + (if total > 0: concat_string(parts, ", ") else: "nobody on it") + good_desc(r)
         x += res_w[n] + sep
     // Population over room.
     tb_plaque(float2 { x, y }, float2 { pop_w, ph })
