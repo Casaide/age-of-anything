@@ -400,7 +400,12 @@ def shot_kind_of(tags:[string]) -> string:
 
 // What the pack used to tell per race: names, voices, blow and shot sounds, architectures.
 def race_facts(races:[JV]):
-    voice_of = map(races) r: rstr(creature(rstr(r, "creature")), "voice")
+    // whose voice: the race's own "voice", else its family's (a mod's culture with its own lines), else its creature's;
+    // the files are voice/<voice>_<kind>_<take>.wav, found in a pack's audio/ too
+    voice_of = map(races) r:
+        let own = rstr(creature(rstr(r, "creature")), "voice")
+        let fam = get(lib_families, gstr(r, "family", ""))
+        gstr(r, "voice", if fam: gstr(fam, "voice", own) else: own)
     arch_of = map(races) r: architecture(r)
     for(t_slot.length) k:
         let r = at(su_units[k], "look")
