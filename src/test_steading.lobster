@@ -779,7 +779,7 @@ def fields():
           "steading: the farmer sows his own fields and reaps them once ripe; more fields grow more grain, and a farm with none grows nothing (sown {sown_seen}, reaped {reaped})")
     check(reaped[3] >= 6 and produced[wine][0] >= 4, "steading: the winegrower picks his vines, which grow their grapes again, and presses them into wine ({reaped[3]} picked, {produced[wine][0]} wine)")
 
-// The inn as in the genre (#132): six seats at its table. Ten starved people go to eat at once: six sit down, the rest
+// The inn as in the genre (#132): six seats at its table. Ten starving people go to eat at once: six sit down, the rest
 // wait for a seat. Each sits over one food at a time, the most filling first (a sausage before a loaf), never two of
 // the same at one sitting, and gets up once full or once the inn has nothing more for them.
 def inn_seats():
@@ -812,7 +812,7 @@ def inn_seats():
     let col_seat = find(hook_unit_names) n: n == "seat"
     let life = gint(gobj(gobj(rules, "economy"), "hunger"), "life", 0) * TICK_HZ
     for(u_x.length) i:
-        if u_owner[i] == 0: hook_unit_set(col_meal, i, life + 1)  // (their bars empty: 1 + the ticks used up)
+        if u_owner[i] == 0: hook_unit_set(col_meal, i, life - 2 * 60 * TICK_HZ + 1)  // (2 minutes left of their bars, 1 + the ticks used up: starving, not yet dying)
     var most = 0
     var full_and_waiting = false
     var seen_seated = false             // someone at the table drawn or in the crowd outside
@@ -1067,25 +1067,28 @@ def woods():
     check(cleared and most_saplings >= 3 and most_saplings <= 6 and grown >= 1 and cut >= 1,
           "steading: a woodcutter with no trees in reach plants saplings (at most {most_saplings}), they grow ({grown} trees) and he fells them ({cut} trunks)")
 
-fields()
-inn_seats()
-start_rules()
-busy_sites()
-gave_up()
-levelled_first()
-woods()
-let h1 = play()
-let h2 = play()
-check(h1 == h2, "steading: the same town twice, the same hash")
-check(pig_chain() == pig_chain(), "steading: the same pigs twice, the same hash")
-check(fish_chain() == fish_chain(), "steading: the same fish twice, the same hash")
-check(market_chain() == market_chain(), "steading: the same trades twice, the same hash")
-check(metal_chain() == metal_chain(), "steading: the same metal trades twice, the same hash")
-for([ [ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ -1, 1 ] ]) d: big_town(d[0], d[1])
-let same, lively = save_run(false)
-check(lively and same, "steading: through a save, the mod\'s rules and their state play on the same (lively {lively}, same {same})")
-let same_off, _ = save_run(true)
-check(same_off, "steading: rules that stopped before a save stay stopped after it, the same on every machine")
+// "pack" runs only the pack's own tests (a quick check while writing them).
+let pack_only = exists(command_line_arguments()) a: a == "pack"
+if not pack_only:
+    fields()
+    inn_seats()
+    start_rules()
+    busy_sites()
+    gave_up()
+    levelled_first()
+    woods()
+    let h1 = play()
+    let h2 = play()
+    check(h1 == h2, "steading: the same town twice, the same hash")
+    check(pig_chain() == pig_chain(), "steading: the same pigs twice, the same hash")
+    check(fish_chain() == fish_chain(), "steading: the same fish twice, the same hash")
+    check(market_chain() == market_chain(), "steading: the same trades twice, the same hash")
+    check(metal_chain() == metal_chain(), "steading: the same metal trades twice, the same hash")
+    for([ [ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ -1, 1 ] ]) d: big_town(d[0], d[1])
+    let same, lively = save_run(false)
+    check(lively and same, "steading: through a save, the mod\'s rules and their state play on the same (lively {lively}, same {same})")
+    let same_off, _ = save_run(true)
+    check(same_off, "steading: rules that stopped before a save stay stopped after it, the same on every machine")
 // The pack's own tests (data/tests/*.lua, Creel's testkit/pack_tests): its rules, each in a fresh town, every invariant
 // checked each tick.
 let pack_results = pack_tests_of("steading"):
@@ -1096,6 +1099,7 @@ fn:
     lay_step()
 check(pack_results.length >= 1, "steading: the pack has its own tests")
 for(pack_results) line: check(starts_with(line, "ok "), "steading: the pack\'s test {line}")
+if pack_only: for(pack_results) line: print line
 lib_packs = [ lib_packs[0] ]
 id_load(lib_root)
 print "\n{checks - failures} passed, {failures} failed"
