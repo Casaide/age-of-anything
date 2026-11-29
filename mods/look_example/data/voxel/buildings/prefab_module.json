@@ -1,0 +1,29 @@
+{
+ "_doc": "A house as a white prefab module: a grey deck, the module with a trim cap (its roof, on last), a team band, two lit windows and a door on the front, a round tower with a glass dome behind, a mast with a lamp, and a .vox stack of supply crates beside the door. World units: a tile is 1, y up, the footprint's middle at the origin, the front (+z) to the camera.",
+ "materials": {
+  "hull": {"rgb": "#e6e6e1", "rough": 0.5},
+  "trim": {"rgb": "#9aa0a8", "rough": 0.45, "metal": 0.3},
+  "deck": {"rgb": "#5a6068", "rough": 0.7, "metal": 0.2},
+  "glass": {"rgb": "#7fb8d8", "rough": 0.15},
+  "window": {"rgb": "#8fd0f4", "glow": true},
+  "lamp": {"rgb": "#ffb040", "glow": true}
+ },
+ "shapes": [
+  {"box": [0.0, 0.04, 0.0], "size": [1.7, 0.08, 1.5], "mat": "deck"},
+  {"box": [0.0, 0.37, -0.05], "size": [1.5, 0.58, 1.15], "mat": "hull"},
+  {"box": [0.0, 0.69, -0.05], "size": [1.58, 0.07, 1.23], "mat": "trim", "roof": true},
+  {"box": [0.0, 0.56, 0.53], "size": [1.5, 0.06, 0.02], "mat": "team"},
+  {"box": [-0.45, 0.4, 0.53], "size": [0.3, 0.16, 0.02], "mat": "window"},
+  {"box": [0.45, 0.4, 0.53], "size": [0.3, 0.16, 0.02], "mat": "window"},
+  {"box": [0.0, 0.28, 0.53], "size": [0.28, 0.4, 0.025], "mat": "deck"},
+  {"cyl": [-0.45, 0.9, -0.3], "r": 0.24, "h": 0.36, "sides": 12, "mat": "hull"},
+  {"cyl": [-0.45, 0.98, -0.3], "r": 0.25, "h": 0.04, "sides": 12, "mat": "team"},
+  {"dome": [-0.45, 1.08, -0.3], "r": 0.22, "mat": "glass", "roof": true},
+  {"rod": [0.5, 0.72, -0.35], "to": [0.5, 1.3, -0.35], "r": 0.018, "mat": "trim"},
+  {"ball": [0.5, 1.32, -0.35], "r": 0.035, "mat": "lamp"},
+  {"model": "crates.vox", "at": [0.72, 0.0, 0.84], "voxel": 0.03125, "mats": {"3": "team", "#ffb040": "lamp"}}
+ ],
+ "door": [0.0, 0.0, 0.6],
+ "lights": [[-0.45, 0.4, 0.55], [0.45, 0.4, 0.55], [0.5, 1.32, -0.35]],
+ "doorway": [0.0, 0.08, 0.54, 0.28, 0.4]
+}

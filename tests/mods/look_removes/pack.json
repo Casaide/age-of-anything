@@ -1,0 +1,8 @@
+{
+ "id": "look_removes",
+ "name": "A look beside a building taken out (test)",
+ "version": "0.1.0",
+ "description": "A fixture for mod_look_check (#259): it takes the archery range out and gives the house a look; checking its looks must pass over the building that is gone.",
+ "depends": ["age_of_anything@0.21"],
+ "data": "data"
+}

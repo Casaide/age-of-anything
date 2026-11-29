@@ -1,0 +1,8 @@
+{
+ "buildings": {
+  "house": {
+   "look": "prefab_module",
+   "site_look": "beacon"
+  }
+ }
+}

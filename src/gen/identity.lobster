@@ -1,5 +1,6 @@
 // ------------------------------------------------------------------ Identity (src/identity.gd)
 // A race's bonuses, own research and lacks, from its creature's group, its creature and its culture.
+import gen.look_data
 
 let PRICED_ADD = [ "hp", "attack", "speed", "range" ]
 let PRICED_PCT = [ "speed", "cost", "train_time" ]
@@ -16,9 +17,9 @@ def id_load(root:string):
 // The pack loader calls this once the packs are merged (gen/mods.lobster): what a race lacks depends on the buildings.
 def packs_loaded(root:string): id_load(root)
 
-// A pack's data, once Creel's own checks pass (gen/mods): what the game's contract has beyond Creel's. "" or why the
-// pack is refused.
-def pack_check(p:Pack) -> string: return ""
+// A pack's data, once Creel's own checks pass (gen/mods): what the game's contract has beyond Creel's, its buildings'
+// looks (gen/look_data, #259). "" or why the pack is refused.
+def pack_check(p:Pack) -> string: return look_check_pack(p)
 
 // Godot's String.capitalize for a snake_case id ("nile" -> "Nile", "sea_folk" -> "Sea Folk").
 def capitalize(s:string) -> string:

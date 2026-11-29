@@ -1,0 +1,8 @@
+{
+ "id": "bad_look_mat",
+ "name": "A broken mod (test)",
+ "version": "0.1.0",
+ "description": "A refusal fixture (run_tests g_mods, #259): its look names a material that is neither its own, the team's nor the game's.",
+ "depends": ["age_of_anything@0.21"],
+ "data": "data"
+}

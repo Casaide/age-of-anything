@@ -123,6 +123,11 @@ keeps its face covered. `src/mod_check.sh <id>` loads the mod (or says why not) 
   its `door` (and `window`) direction and a variant only uses turns that keep the door on a wall
   the camera sees), and `age_looks` (a building's
   model from an age on, e.g. the rats' oil-drum town hall at age 3).
+  A mod's building can wear a **look of its own from data** (#259, `docs/modding.md` 4b1): shapes and `.vox`
+  models in `data/voxel/buildings/<id>.json`, made into the same kind of model (`src/model/look.lobster`; a `.vox` as
+  meshes of the faces that show, Creel's `model/vox_mesh`) and baked the same way, its stages and ruins too; a
+  `site_look` stands in for the construction stages. Its bakes' key holds what the look is made of, so the game's own
+  keys are unchanged.
   Live parts (banner, vane, smoke, lights) are drawn over the bake.
   **Destruction** (D-171, D-172): every building look but walls and gates also bakes four broken-up stages
   (`src/game/ruin.lobster`: the model broken in 3D before the bake: pieces off the top, others tilted and

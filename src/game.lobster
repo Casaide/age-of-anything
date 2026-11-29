@@ -265,6 +265,8 @@ import .model.future
 import .model.steading
 import .model.buildings2
 import .model.build_stages
+import .model.vox_mesh
+import .model.look
 import .game.art_kit
 import .game.ruin
 import .game.model_type
