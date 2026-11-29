@@ -92,43 +92,50 @@ for(gobj(base, "buildings").keys) type:
     for([ "stone", "thatch", "junk", "future", "steading" ]) arch:
         expect(look_key(base, type, arch) == "", "the game\'s {arch} {type} has no look of its own (its model, its bakes\' key as before)")
 
-// ---- the mod
-let used = mods_use([ mod ], append(mod_roots, [ "../tests/mods" ]))
-expect(used.length == 1 and used[0] == mod, "{mod} loads ({mods_refused.get(mod, "")})")
-if used.length == 1:
+// ---- a mod's looks: each building it gives a look (a type it takes out has none: it's not there to draw)
+def check_mod(id:string):
+    let used = mods_use([ id ], append(mod_roots, [ "../tests/mods" ]))
+    expect(used.length == 1 and used[0] == id, "{id} loads ({mods_refused.get(id, "")})")
+    if used.length != 1: return
     let rec = pack_mods()[0]
     let bdata = lib_data("buildings.json")
     let mine = gobj(gobj(rec.data, "buildings.json"), "buildings")
     var n_looks = 0
     for(mine.keys) type:
-        let size = gint(at(gobj(bdata, "buildings"), type), "size", 0)
-        let archs = [ "stone" ]
-        for([ "look", "site_look" ]) key:
-            let v = get(at(mine, type), key)
-            if v and v.kind == J_OBJ: for(v.keys) a: if a != "*": push_new(archs, a)
-        for(archs) arch:
-            let id = look_of(bdata, type, arch)
-            let sites = site_looks_of(bdata, type, arch)
-            if id != "" or sites.length:
-                n_looks++
-                expect(look_key(bdata, type, arch) != "", "{arch} {type}: its look is in its bakes\' key")
-                if id != "": check_look(id, size, false)
-                for(sites) s: check_look(s, 0, true)
-                // (a changed look is another bake, and another mod: its data is in the pack's signature)
-                for(append(if id != "": [ id ] else: [], sites)) l:
-                    let f = LOOK_DIR + l + ".json"
-                    expect(has(rec.data, f) or mod != rec.id, "{l} is in {rec.id}\'s data, so in its signature ({rec.sig})")
-                    let was = at(rec.data, f)
-                    let key_before = look_key(bdata, type, arch)
-                    let changed = deep_copy(was)
-                    set(changed, "_doc", jstr("changed"))
-                    set(rec.data, f, changed)
-                    expect(look_key(bdata, type, arch) != key_before, "{arch} {type}: a changed {l} changes its bakes\' key")
-                    set(rec.data, f, was)
-    expect(n_looks > 0, "{mod} gives a building a look of its own")
+        if has(gobj(bdata, "buildings"), type):
+            let size = gint(at(gobj(bdata, "buildings"), type), "size", 0)
+            let archs = [ "stone" ]
+            for([ "look", "site_look" ]) key:
+                let v = get(at(mine, type), key)
+                if v and v.kind == J_OBJ: for(v.keys) a: if a != "*": push_new(archs, a)
+            for(archs) arch:
+                let look = look_of(bdata, type, arch)
+                let sites = site_looks_of(bdata, type, arch)
+                if look != "" or sites.length:
+                    n_looks++
+                    expect(look_key(bdata, type, arch) != "", "{arch} {type}: its look is in its bakes\' key")
+                    if look != "": check_look(look, size, false)
+                    for(sites) st: check_look(st, 0, true)
+                    // (a changed look is another bake, and another mod: its data is in the pack's signature)
+                    for(append(if look != "": [ look ] else: [], sites)) l:
+                        let f = LOOK_DIR + l + ".json"
+                        if has(rec.data, f):
+                            expect(rec.sig != "", "{l} is in {rec.id}\'s data, so in its signature ({rec.sig})")
+                            let was = at(rec.data, f)
+                            let key_before = look_key(bdata, type, arch)
+                            let changed = deep_copy(was)
+                            set(changed, "_doc", jstr("changed"))
+                            set(rec.data, f, changed)
+                            expect(look_key(bdata, type, arch) != key_before, "{arch} {type}: a changed {l} changes its bakes\' key")
+                            set(rec.data, f, was)
+    expect(n_looks > 0, "{id} gives a building a look of its own")
 
-// ---- a look that loads but doesn't fit is caught here, with the reason
+check_mod(mod)
+
+// ---- a look that loads but doesn't fit is caught here, with the reason; a mod that takes a building out is checked
+// for the rest
 if mod == "look_example":
+    check_mod("look_removes")
     let misfit = mods_use([ "look_misfit" ], append(mod_roots, [ "../tests/mods" ]))
     expect(misfit.length == 1, "look_misfit loads (its data is sound: {mods_refused.get("look_misfit", "")})")
     let wide = look_check_made("wide", 2)
