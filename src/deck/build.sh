@@ -9,7 +9,8 @@
 #                                                a race's own parts it bakes itself)
 #   <out>/run.sh                                 runs the game (the lobby)
 #   <out>/icon.png                               the game's icon (pull_lobster.sh makes a launcher with it)
-# Usage: src/deck/build.sh [out dir]   (default build/lobster_linux; needs node and npm, and gh or podman/docker for a fork
+#   <out>/mods_private/<id>                      only the private mods named in PRIVATE_MODS (your own Deck only)
+# Usage: [PRIVATE_MODS="<id> ..."] src/deck/build.sh [out dir]   (default build/lobster_linux; needs node and npm, and gh or podman/docker for a fork
 # commit CI hasn't built)
 # The Deck pulls it with tools/deck/pull_lobster.sh.
 set -e
@@ -56,6 +57,16 @@ rsync -a --delete --exclude '*.import' --exclude '*.uid' "$root/data/" "$out/dat
 rsync -a --delete --exclude '*.import' "$root/assets/audio/" "$out/assets/audio/"
 rsync -a --delete "$root/assets/fonts/" "$out/assets/fonts/"   # (the display font, ../assets/fonts: the lobby failed without it)
 rsync -a --delete --exclude '*.import' --exclude '*.uid' "$root/mods/" "$out/mods/"
+# Private mods (gitignored, never packed or shared) go in only when named, for your own device: PRIVATE_MODS="a b" (#263).
+# Their renders/ and tools/ (sheets, generators) stay behind; a build without them carries none.
+rm -rf "$out/mods_private"
+for id in $(echo "${PRIVATE_MODS:-}" | tr ',' ' '); do
+	[ -f "$root/mods_private/$id/pack.json" ] || { echo "PRIVATE_MODS: no mod $id in mods_private/"; exit 1; }
+	mkdir -p "$out/mods_private"
+	rsync -a --exclude 'renders' --exclude 'tools' --exclude '*.import' --exclude '*.uid' --exclude '.DS_Store' \
+		"$root/mods_private/$id/" "$out/mods_private/$id/"
+	echo "== private mod $id included: this build is for your own device only, never share it"
+done
 rsync -a --delete --delete-excluded --exclude 'pack' --exclude 'pack6b' --exclude 'pack_scifi' --exclude 'library' --exclude 'bake_cache' \
 	--exclude 'model/mods' --exclude 'textures/bmat*' --exclude '*.sav' --exclude 'memory_leaks.txt' \
 	--exclude 'deck' "$here/" "$out/src/"
