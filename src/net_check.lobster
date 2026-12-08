@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -45,6 +44,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -63,6 +63,8 @@ import net.lan
 import net.swarm
 import net.room
 import game.levels
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // A network match, headless (src/net, tests/net_check.gd): two processes on one machine linked over
 // TCP. The host sets the match up and sends it whole; then each runs the same world in lockstep,

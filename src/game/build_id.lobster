@@ -1,6 +1,6 @@
 // Which build this is (#500), for the foot of the title menu: the Deck build's build_id.txt (src/deck/build.sh
 // writes it: no .git there), else git's short hash (+changes for local edits), and the network version, which
-// decides whether two devices play together (creel/src/net/lan.lobster).
+// decides whether two devices play together (Creel's net/lan.lobster).
 
 def build_label(id_file:string, git_head:string, git_dirty:string, net:string) -> string:
     let file = tokenize(id_file, "\n", " \t")
@@ -14,7 +14,7 @@ def build_label(id_file:string, git_head:string, git_dirty:string, net:string) -
 
 var build_label_cache = ""
 
-// This build's line (asked once: git runs at most twice; tool_command, creel/src/net/lan.lobster: git by PATH).
+// This build's line (asked once: git runs at most twice; tool_command, Creel's net/lan.lobster: git by PATH).
 def build_label_now(net:string) -> string:
     if build_label_cache != "": return build_label_cache
     let id_file = read_file("build_id.txt") or ""

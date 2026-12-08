@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -42,6 +41,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -49,6 +49,8 @@ import gen.modes
 import gen.start
 import lua.lua
 import lua.api
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // A match from a table of unit types in data, with no generator in the program (the sim's side of the seam, #195):
 // the bots play it to a winner.

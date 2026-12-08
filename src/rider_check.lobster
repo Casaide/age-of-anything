@@ -9,7 +9,6 @@
 //   bulk      a rider against its mount, in pixels drawn (a frog bigger than its newt)
 //   shield    how much of a held shield lies inside the mount (a scutum cut through a cavalryman, #455)
 //   lobster rider_check.lobster -- [report]   (report: the numbers only, no failing)
-import from "../creel/src"
 import std
 import vec
 import dictionary

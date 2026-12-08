@@ -4,7 +4,7 @@ Follows: the town-building genre's classic economy game, its rules looked up in 
 behaviour only, never its code or art): the build tasks (roads, fields, levelling, timber then stone), the houses (5 a
 good), the logistics (importance and tie-breaks), the inn, eating and the school. Where a number couldn't be found it
 says so under the open questions. The contract was agreed with Dominic on 2026-11-22; this file is its home, next to the
-mod's `data/`. It follows [Creel's template](../../creel/docs/rules-contract.md).
+mod's `data/`. It follows [Creel's template](https://github.com/Casaide/creel/blob/main/docs/rules-contract.md).
 
 Every row names its test. `data/tests/<file>.lua` tests are the pack's own (each in a fresh town, every invariant
 checked on every tick, run by `src/test_steading.lobster`, or alone with `lobster test_steading.lobster -- pack`, or

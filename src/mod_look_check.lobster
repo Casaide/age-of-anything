@@ -4,7 +4,6 @@
 // last. Broken looks are refused when the mod loads (run_tests' fixtures); looks that load but don't fit are caught
 // here (tests/mods/look_misfit). The game's own buildings keep their models and their bakes' keys.
 //   lobster mod_look_check.lobster -- [<mod id>] [dump:<folder>]   (default look_example; dump: each look's frames as PNGs)
-import from "../creel/src"
 import game.deps
 import view.voxel_mesh
 import model.buildings
@@ -14,6 +13,8 @@ import model.buildings2
 import model.build_stages
 import model.vox_mesh
 import model.look
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 fatal(gl.window("mod_look_check", 64, 64, gl.window_init_no_vsync))  // (models load their textures)
 data_load()

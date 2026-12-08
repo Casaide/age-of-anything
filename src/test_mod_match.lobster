@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -48,6 +47,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -59,6 +59,8 @@ import lua.api
 import gen.reset
 import gen.save
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // A whole bot match with a mod that takes most of the game out (mods/scifi_short), played twice for the same result,
 // and shorter matches with one building taken out at a time, so a bot path that needs it shows.

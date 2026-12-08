@@ -7,7 +7,6 @@
 // A hit counts as splash when it follows a stone's (or a charge's) landing by the same thrower in the
 // tick's events (siege.lobster lists the landing, then what it hurt), where GDScript flags the hit.
 
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -55,6 +54,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -65,6 +65,8 @@ import lua.lua
 import lua.api
 import gen.reset
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 2026
 let PROMPTS = [ "angry swamp frogs with reed spears", "sewer rats with cheese hammers", "centaur romans", "greek hoplites" ]

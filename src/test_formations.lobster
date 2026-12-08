@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -48,6 +47,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -61,6 +61,9 @@ import testkit.kit
 import view.facing
 import view.vox
 import view.voxel
+import game.walk
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // Big armies in formation, headless and seeded (#171): an army of several blocks on open ground, a plain move and an
 // attack-move. Fails when a unit drifts from its place, walks back and forth, turns on the march, overlaps its neighbours,

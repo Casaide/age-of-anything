@@ -7,7 +7,6 @@
 //       `shards.sh balance.lobster rr <age> ... [jobs=N]` to put the table together (combine <logs>).
 //   lobster balance.lobster -- auto <age> <rounds> ["prompt" ...]   auto-balance: prices from the fights
 // With no prompts: tests/balance.gd's five races.
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -55,6 +54,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -65,6 +65,8 @@ import lua.lua
 import lua.api
 import gen.reset
 import gen.balance
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let PROMPTS = [ "angry swamp frogs with reed spears", "sewer rats with cheese hammers", "centaur romans", "greek hoplites", "spooky beetle knights" ]
 

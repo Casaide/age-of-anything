@@ -9,7 +9,6 @@
 //   shards.sh mass_battle.lobster [age] [budget] ... [jobs=N]        the matches side by side, printed in order
 // (age 2 and budget 1500 by default; beasts / heroes: just those matches)
 
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -57,6 +56,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -68,6 +68,8 @@ import lua.api
 import gen.reset
 import gen.balance
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let RACES = [ "angry swamp frogs with reed spears", "sewer rats with cheese hammers", "centaur romans", "greek hoplites", "spooky beetle knights" ]
 

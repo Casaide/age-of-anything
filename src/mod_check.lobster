@@ -2,8 +2,9 @@
 // units wear its parts. Exit 1 on a refusal. (Its parts' looks are the voxel kit's, by data/voxel/'s rules; its
 // prices: calibrate.lobster mod <id>.)
 //   ./mod_check.sh <mod id>
-import from "../creel/src"
 import game.deps
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let args = command_line_arguments()
 let id = args[0]

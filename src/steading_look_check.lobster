@@ -3,7 +3,6 @@
 // And every trade looks its own: the race is the steading culture, each slot wears its kit, no two alike. And every
 // building the mod keeps has its own model in the steading architecture (model/steading.lobster's steading_building).
 //   lobster steading_look_check.lobster
-import from "../creel/src"
 import std
 import vec
 import dictionary

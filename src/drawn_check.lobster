@@ -2,7 +2,6 @@
 // carrier is drawn carrying its good, in that good's own pose, not walking empty-handed; every site shows a stage, and
 // nothing over it (a site's front was its roof before its walls, #182). drawn_check.sh takes the capture.
 //   lobster drawn_check.lobster -- <probe.json>
-import from "../creel/src"
 import std
 import dictionary
 import gen.json

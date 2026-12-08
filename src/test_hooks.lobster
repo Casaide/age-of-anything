@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -46,6 +45,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import testkit.hooks_deploy
 import hooks.rules
 import gen.setup
@@ -57,6 +57,8 @@ import lua.api
 import gen.reset
 import testkit.kit
 import gen.save
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // Every hook point at work, from rules in place of hooks/active.lobster (testkit/hooks_deploy): a bot match to the end,
 // the same twice, saved and loaded with the hooks' declared state, in the table's plain data.

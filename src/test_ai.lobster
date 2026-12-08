@@ -22,7 +22,6 @@
 //   the hill orders' count. Camps by far gatherers are counted as the camp BUILDs the bot issues on a
 //   think where its camp timer was just reset (expand.camps), an approximation of expand.gd's stats.
 
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -70,6 +69,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -80,6 +80,8 @@ import lua.lua
 import lua.api
 import gen.reset
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 7
 let LIMIT = 20 * 60 * 30  // 30 minutes: a match must end, however slowly

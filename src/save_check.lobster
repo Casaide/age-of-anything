@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -45,6 +44,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -56,6 +56,8 @@ import lua.api
 import gen.scenario_out
 import gen.reset
 import gen.save
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // Saving and loading a match (gen/save.lobster): two bots play, the match is saved part way, play
 // goes on and every tick's hash is kept; then the world is reset, the save loaded and the same ticks

@@ -21,7 +21,6 @@
 //   checked here as the data it reads: the mod's shot "pulse" is called by a tag the rifle's eval has.
 // - "sound take loads" / "music stem loads": the WAVs and OGGs are read from their headers (length in
 //   seconds), not through Godot's AudioStream loaders.
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -70,6 +69,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -92,6 +92,8 @@ import color
 import texture
 import view.atmosphere
 import game.mood
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let DATA = "../data"
 let PROMPTS = [ "angry swamp frogs with reed spears", "sewer rats with cheese hammers", "centaur romans", "flying greeks with wings",
