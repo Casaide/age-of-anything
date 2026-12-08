@@ -6,6 +6,7 @@
 # Usage (any folder): src/shards.sh <tool.lobster> [args...] [jobs=N]
 #   jobs: performance cores - 1 by default. Each process has a 30-minute timeout.
 cd "$(dirname "$0")" || exit 1
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
 . ./machine_lock.sh
 lock_on_exit
@@ -25,7 +26,7 @@ logs=".shards.$$"
 mkdir -p "$logs"
 i=0
 while [ $i -lt "$n" ]; do
-	timeout 1800 "$LOBSTER" "$tool" -- $args "shard:$i/$n" > "$logs/$i.log" 2>&1 &
+	timeout 1800 "$LOBSTER" $CREEL_IMPORTS "$tool" -- $args "shard:$i/$n" > "$logs/$i.log" 2>&1 &
 	i=$((i + 1))
 done
 wait
@@ -35,7 +36,7 @@ while [ $i -lt "$n" ]; do
 	grep -v ": warning: " "$logs/$i.log" | grep -v "^@@" | grep -v " passed, .* failed$"
 	i=$((i + 1))
 done
-"$LOBSTER" "$tool" -- $args combine "$logs"/*.log > "$logs/combine.out" 2>&1
+"$LOBSTER" $CREEL_IMPORTS "$tool" -- $args combine "$logs"/*.log > "$logs/combine.out" 2>&1
 code=$?
 grep -v ": warning: " "$logs/combine.out"
 rm -rf "$logs"

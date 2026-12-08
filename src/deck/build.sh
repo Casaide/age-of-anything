@@ -3,8 +3,9 @@
 # container; its libraries are in its own tree: SDL, SDL_mixer, freetype...), then the game's folder assembled beside it:
 #   <out>/lobster/{bin/lobster, data, modules}   the language and its own data (shaders, fonts)
 #   <out>/data, assets/{audio,fonts}, mods       the game's data, sounds and display font
-#   <out>/creel/{src,sidecar}                    the engine's modules, and online play's sidecar (bare and Hyperswarm
-#                                                for Linux x86_64, nothing to install on the Deck: tools/sidecar_pack.sh)
+#   <out>/creel/{src,addons/<each>}              the engine's modules and the addons creel.json names (the installed Creel's)
+#   <out>/src/sidecar                            online play's sidecar (bare and Hyperswarm for Linux x86_64, nothing to
+#                                                install on the Deck: tools/sidecar_pack.sh)
 #   <out>/src/...                                the game's code, and baked/ (its buildings and props, from prebake.sh;
 #                                                a race's own parts it bakes itself)
 #   <out>/run.sh                                 runs the game (the lobby)
@@ -69,10 +70,13 @@ for id in $(echo "${PRIVATE_MODS:-}" | tr ',' ' '); do
 done
 rsync -a --delete --delete-excluded --exclude 'pack' --exclude 'pack6b' --exclude 'pack_scifi' --exclude 'library' --exclude 'bake_cache' \
 	--exclude 'model/mods' --exclude 'textures/bmat*' --exclude '*.sav' --exclude 'memory_leaks.txt' \
-	--exclude 'deck' "$here/" "$out/src/"
-[ -f "$root/creel/src/lib/world.lobster" ] || { echo "creel/ is empty: git submodule update --init"; exit 1; }
-rsync -a --delete "$root/creel/src/" "$out/creel/src/"   # (the engine's modules, where the game's programs look for them)
-"$root/tools/sidecar_pack.sh" linux-x64 "$out/creel/sidecar"   # (online play by join code, #44: ../creel/sidecar from src/)
+	--exclude 'deck' --exclude 'sidecar' "$here/" "$out/src/"
+creel="$("$root/tools/creel.sh")"   # (the installed Creel, #265: its src and the game's addons, on run.sh's import path)
+rm -rf "$out/creel"
+mkdir -p "$out/creel/addons"
+rsync -a "$creel/src/" "$out/creel/src/"
+for a in $("$root/tools/creel.sh" addons); do rsync -a "$creel/addons/$a/" "$out/creel/addons/$a/"; done
+"$root/tools/sidecar_pack.sh" linux-x64 "$out/src/sidecar"   # (online play by join code, #44: sidecar/ from src/)
 # which build this is, for the menu's foot (#500): the Deck has no .git to ask
 commit="$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 [ -n "$(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null)" ] && commit="$commit+changes"
@@ -88,10 +92,11 @@ launch="$(cd "$(dirname "$0")/.." && pwd)/age-of-anything.sh"
 if [ -z "${AOA_UPDATED:-}" ] && [ -f "$launch" ]; then AOA_UPDATED=1 exec sh "$launch" --run; fi
 cd "$(dirname "$0")/src"
 . ./bake_cache.sh
-../lobster/bin/lobster game.lobster -- none lobby "$@" > ../last_run.log 2>&1 &   # (the log: a failed join says why, #506)
+../lobster/bin/lobster CREEL_IMPORTS game.lobster -- none lobby "$@" > ../last_run.log 2>&1 &   # (the log: a failed join says why, #506)
 game=$!
 trap 'kill -9 $game 2>/dev/null' INT TERM   # (Lobster's window never takes Ctrl-C: the script stops the game)
 wait $game
 EOF
+sed -i.tmp "s#CREEL_IMPORTS#$("$root/tools/creel.sh" imports ../creel)#" "$out/run.sh" && rm -f "$out/run.sh.tmp"
 chmod +x "$out/run.sh" "$out/lobster/bin/lobster"
 echo "== $(du -sh "$out" | cut -f1) in $out"

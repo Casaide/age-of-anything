@@ -5,15 +5,16 @@
 # Usage: src/room_check.sh [ticks]
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
 cd "$(dirname "$0")"
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 ticks="${1:-600}"
 port=47818  # (the batch runs net_check and net_check_packs beside this)
 logs="$(mktemp -d)"
 failed=0
 room() {  # room <name> <sides> <the side the joiner takes> [save:<ticks>: a saved game hosted, #174]
-	"$LOBSTER" $LOBSTER_FLAGS net_check.lobster -- host "$ticks" room "sides:$2" "port:$port" $4 > "$logs/$1.host" 2>&1 &
+	"$LOBSTER" $CREEL_IMPORTS $LOBSTER_FLAGS net_check.lobster -- host "$ticks" room "sides:$2" "port:$port" $4 > "$logs/$1.host" 2>&1 &
 	host=$!
 	sleep 1
-	"$LOBSTER" $LOBSTER_FLAGS net_check.lobster -- join "$ticks" noscan room "side:$3" "port:$port" > "$logs/$1.join" 2>&1 || failed=1
+	"$LOBSTER" $CREEL_IMPORTS $LOBSTER_FLAGS net_check.lobster -- join "$ticks" noscan room "side:$3" "port:$port" > "$logs/$1.join" 2>&1 || failed=1
 	wait $host || failed=1
 	grep -hv warning "$logs/$1.host" "$logs/$1.join"
 	h="$(grep -ho 'last hash [0-9-]*' "$logs/$1.host")"

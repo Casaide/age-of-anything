@@ -1,0 +1,54 @@
+{
+  "name": "age-of-anything",
+  "cwd": "src",
+  "main": "game.lobster",
+  "check": [
+    "game.lobster",
+    "mcp_server.lobster"
+  ],
+  "addons": {
+    "strategy": "0.1.0",
+    "fog": "0.1.0",
+    "iso": "0.1.0",
+    "audio-synth": "0.1.0",
+    "net-p2p": "0.1.0"
+  },
+  "tests": {
+    "unit": [
+      "{lobster}",
+      "run_tests.lobster"
+    ],
+    "sim": [
+      "{lobster}",
+      "test_sim.lobster"
+    ],
+    "steading": [
+      "{lobster}",
+      "test_steading.lobster"
+    ],
+    "quick": [
+      "sh",
+      "-c",
+      "cd .. && ./tests/batch.sh --quick"
+    ]
+  },
+  "mcp": {
+    "server": "mcp_server.lobster",
+    "instructions": "A headless Age of Anything match, the same sim the game plays. creel_start {\"args\": {\"mods\": [\"steading\"]}} for a Steading town; creel_names maps kinds and resources to names; positions are in sim units (1000 a tile).",
+    "start_help": "args: mods (e.g. [\"steading\"]), rules (default the first mod's, else \"default\"), map (default steading_vale with Steading, else reed_meadow), seed (2026), races (one prompt a player, e.g. [\"romans\", \"greeks\"]), bots (the players a bot plays: none with Steading, else all but player 0).",
+    "capture": [
+      "sh",
+      "../play.sh",
+      "lobby",
+      "mods:{start.mods}",
+      "loadsave:{save}",
+      "mute",
+      "windowed",
+      "window:1280,720",
+      "shot:{png}",
+      "at:3"
+    ],
+    "capture_help": "Extra options as args, e.g. {\"look\": \"40,30\"} for the camera on a tile.",
+    "timeout_s": 900
+  }
+}

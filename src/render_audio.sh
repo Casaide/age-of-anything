@@ -5,6 +5,7 @@
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
 set -e
 cd "$(dirname "$0")"
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 out=$PWD/../assets/audio
 what=
 while [ $# -gt 0 ]; do
@@ -24,7 +25,7 @@ wanted() {
 	done
 	return 1
 }
-"$LOBSTER" render_audio.lobster -- list | while read -r kind a b; do
+"$LOBSTER" $CREEL_IMPORTS render_audio.lobster -- list | while read -r kind a b; do
 	if wanted "$a" "$b"; then echo "$kind $a${b:+ $b}"; fi
 done | xargs -P4 -L1 sh -c '
 	"$0" render_audio.lobster -- "$1" "$2" "$3" "$4"

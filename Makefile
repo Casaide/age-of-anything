@@ -26,16 +26,16 @@ help:
 
 all: mac deck mobile
 
-# (creel/ at the game's pinned commit first: an old or missing one fails every build, #495)
+# (Creel installed first: without it every program fails to compile, #495, #265)
 creel:
-	tools/creel_sync.sh
+	@tools/creel.sh > /dev/null
 
 mac: bake mac_sidecar
 	tools/mac/make_app.sh
 
-# (online play's sidecar, #44: bare and Hyperswarm for this Mac, in creel/sidecar where the game looks; needs node and npm)
+# (online play's sidecar, #44: bare and Hyperswarm for this Mac, in src/sidecar where the game looks; needs node and npm)
 mac_sidecar: creel
-	tools/sidecar_pack.sh darwin-$(shell uname -m | sed 's/x86_64/x64/') creel/sidecar
+	tools/sidecar_pack.sh darwin-$(shell uname -m | sed 's/x86_64/x64/') src/sidecar
 
 bake: creel
 	src/prebake.sh

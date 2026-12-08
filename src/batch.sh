@@ -8,7 +8,7 @@
 # One batch at a time on this machine (machine_lock.sh, #242): a whole batch takes the full lane, and waits for another
 # whole batch, in any worktree; --quick and only= take the quick lane, so they don't wait a whole batch to check one change.
 cd "$(dirname "$0")"
-[ -f ../creel/src/lib/world.lobster ] || { echo "creel/ is empty (the engine, a git submodule, #428): git submodule update --init" >&2; exit 1; }
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
 quick=0
 jobs="${AOA_JOBS:-4}"
@@ -38,7 +38,7 @@ add() {   # add <name> <command...>
 	if [ -n "$only" ] && ! echo ",$only," | grep -q ",${name%%.*},"; then return; fi
 	echo "$name|$*" >> "$list"
 }
-L="$LOBSTER"
+L="$LOBSTER $CREEL_IMPORTS"
 bakes=cache:../build/bake_store   # (the same path everywhere: a bake's record names its own files by it)
 add run_tests "$L" run_tests.lobster
 add lint ./lint.sh   # lobsterfmt leaves every file as it is, every program compiles with no warnings
@@ -106,7 +106,7 @@ fi
 # together). They reach it through a link, as the game takes a relative path. Only a run with such a job touches any of it.
 if grep -q "$bakes" "$list"; then
 	store="${XDG_CACHE_HOME:-$HOME/.cache}/aoa-bakes"
-	version="$(sed -n 's/^let BAKE_VERSION = \([0-9]*\).*/\1/p' ../creel/src/view/bake_cache.lobster)"
+	version="$(sed -n 's/^let BAKE_VERSION = \([0-9]*\).*/\1/p' "$(../tools/creel.sh)/src/view/bake_cache.lobster")"
 	mkdir -p "$store/$version" ../build
 	find "$store" -mindepth 1 -maxdepth 1 ! -name "$version" -mtime +3 -exec rm -rf {} +
 	if [ "$(du -sk "$store/$version" | cut -f1)" -gt 4000000 ]; then
