@@ -57,7 +57,7 @@ updates, the Workshop, and supporting the work.
 
 - **The name.** The licence covers the code and assets, not the name. "Age of Anything" and its logo belong to Casaide. A
   fork needs its own name and must not suggest it's the official game. Mods can say they're for Age of Anything.
-- **Creel** (`creel/`), the engine, is a separate project under Apache 2.0, as is [Lobster](https://github.com/aardappel/lobster).
+- **Creel** ([Casaide/creel](https://github.com/Casaide/creel), installed with npm), the engine, is a separate project under Apache 2.0, as is [Lobster](https://github.com/aardappel/lobster).
 - **Fonts** keep their own licence: Cinzel (`assets/fonts/`) and EB Garamond (`tools/film/fonts/`) are SIL Open Font
   License 1.1, with the licence files next to them.
 - **Platform SDKs.** As an additional permission under section 7 of the GPLv3, you may link or combine this game with the

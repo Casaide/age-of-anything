@@ -70,18 +70,22 @@ and tracking `fork/master` (Dominic, 2026-11-06, #256; the old `game` branch is 
 
 ## Creel, the engine, is its own repo (Dominic, 2026-11-10, #428, D-248)
 
-The engine is `Casaide/creel` (public, Apache 2.0), here as the git submodule `creel/`, pinned to a commit. After a clone:
-`git submodule update --init`. Its `src/` has the same folder names as ours (`lib`, `gen`, `view`, `model`, `game`, `net`, `audio`,
-`testkit`), and every program in our `src/` starts with `import from "../creel/src"`, which puts it on Lobster's search path:
-`import lib.world`, `read_file("lib/world.lobster")` and `scan_folder("lib")` all find Creel's files. A new program needs that line too.
+The engine is `Casaide/creel` (public, Apache 2.0), **installed**, not kept in this repo (#265; it was the submodule `creel/`
+until then): `npm install -g github:Casaide/creel`, or `npm link` in a clone of it. `creel.json` names the addons the game
+uses (strategy, fog, iso, audio-synth, net-p2p). Creel's `src/` and those addons have the same folder names as ours (`lib`,
+`gen`, `view`, `model`, `game`, `net`, `audio`, `testkit`), and every run puts them on Lobster's import path with `--import`:
+`creel lobster <program>` does it, and our scripts take the arguments from `tools/creel.sh imports` (`tools/creel.sh` alone
+prints the installed Creel's folder; `$CREEL` points at another). So `import lib.world` finds Creel's file with no import
+line in the program. After the imports, a program imports `lib.scenario` after `lib.world`, and `strategy` then
+`visibility` last (the strategy and fog addons install themselves there).
 
-- **Which repo a file is in:** a module that compiles without the game is Creel's (`creel/check.sh` proves it); what names our content
+- **Which repo a file is in:** a module that compiles without the game is Creel's (Creel's `check.sh` proves it); what names our content
   or `game.lobster`'s state is ours. Never keep a file at the same path in both: ours would hide Creel's.
-- **An engine change** is made in `creel/` on a branch there, with its issue and PR in `Casaide/creel`, tested here by the batch
-  before it's pushed. The game's PR then moves the submodule to the merged commit (`git add creel`), stacked on nothing: Creel's PR
-  merges first. Never point the submodule at a commit that isn't on Creel's `main`.
+- **An engine change** is made in a clone of Creel on a branch there (`npm link` in it, so this game runs on it), with its
+  issue and PR in `Casaide/creel`, tested here by the batch before it's pushed. Creel's PR merges first; a game PR that needs
+  it says so. To hold an older or newer Creel on purpose, `creel vendor <ref>` (then `CREEL=vendor/creel` for our scripts).
 - **Creel is public.** Nothing of the game's content, no private notes, and the Originality rules below apply to it in full.
-- `creel/docs/roadmap.md` has what's still to move (pad and touch play, the options) and the lighting to-do.
+- Creel's `docs/roadmap.md` has what's still to move (pad and touch play, the options) and the lighting to-do.
 - **The view is Creel's too (#433):** the controls' shared state (`game/view_state`), the world's drawing (`game/world_view`,
   `world_draw`, `voxel_units`), selection, orders, marks and the minimap (`game/controls`) left `game.lobster`, which imports them
   at the places the code was. What they call of ours: `akb_tile_name`, `akb_wall_tile`, `refresh_paths`, `on_path`, `collect_town`,
@@ -95,8 +99,8 @@ The engine is `Casaide/creel` (public, Apache 2.0), here as the git submodule `c
   and test options, and calls Creel's `game/match_loop`: `sim_reset`, `sim_owe(dt * speed)`, `sim_run(bots_idle): <after each
   tick>`, `cam_follow_fight`, `draw_world_lit`, `record_begin`, `record_frame`. `bots`, `link`, `net_on`, `lockstep`, `watch` and the
   `rec_*` settings are declared in Creel. `collect_glows` is a hook we define (`game/glows.lobster`).
-- **The pin follows Creel's main (2026-11-13, #461):** it was held back for a day while main took the next game's engine
-  work (relief, cliffs, fog, shade, paint, smoother units); it moved once lint was clean on it (Casaide/creel#35).
+- **The game follows Creel's main (2026-11-13, #461; installed since #265):** an update to the installed Creel reaches the game at
+  once, so a Creel change that breaks lint or the quick batch here is fixed before it merges.
 
 ## Status
 
@@ -150,8 +154,8 @@ data/            the data contract; mods are just more of this
   maps/*.json      maps: ASCII rows + legend into terrain.json, start tiles
   voxel/           the voxel units: bodies, gear, holds, materials, the part-to-gear rules (a mod adds its own);
                    bodies/siege.*.json written by src/voxel_engines_gen.lobster; buildings/ an experiment (not loaded; a mod's buildings/<id>.json is a building's look, #259)
-creel/           the engine (a git submodule, Casaide/creel): the sim and bots, packs, the voxel builder, drawing, net, the synth
-src/             the game, in Lobster, on Creel (the lib/, view/, net/ named below are in creel/src/, as are parts of gen/, model/, game/); run everything from here (paths are ../data, ../assets)
+creel.json       which addons of the installed Creel (Casaide/creel, the engine) the game uses; tools/creel.sh finds it
+src/             the game, in Lobster, on Creel (the lib/, view/, net/ named below are in Creel's src/ and addons, as are parts of gen/, model/, game/); run everything from here (paths are ../data, ../assets)
   game.lobster     the game: the window, the match, the view, input; game/ its pieces (lobby: title, battle setup,
                    Race Lab, saves, network, the loader; panel, topbar, tech tree, pad, town life, fx, ground, art kit)
   lib/             the simulation: integers only, a fixed 20 Hz tick, driven only by commands (no randomness but its
@@ -176,7 +180,8 @@ tools/           mods/ (new_mod.sh, pack.sh), perf/, deck/ (pull_lobster.sh, ins
 
 ## Commands
 
-Lobster on this Mac: `~/Dev/lobster/bin/lobster`, from the fork's `master` branch (alias it as `lobster`). Run programs from `src/`. No Python: tools are Lobster programs or shell (#114).
+Lobster on this Mac: `~/Dev/lobster/bin/lobster`, from the fork's `master` branch. Run programs from `src/`, with Creel on the import
+path: `lobster` below means `creel lobster` (or `$LOBSTER $(../tools/creel.sh imports)`). No Python: tools are Lobster programs or shell (#114).
 
 ```sh
 ./play.sh                                                          # the game: the title screen (Battle the AI, network, saves, Race Lab)
