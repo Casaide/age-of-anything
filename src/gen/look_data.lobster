@@ -4,6 +4,7 @@
 import gen.json
 import gen.sha256
 import gen.datalib
+import gen.race_data
 import view.vox
 
 let LOOK_DIR = "voxel/buildings/"

@@ -322,6 +322,46 @@ class WorldSave:
     b_rally_x:[int]
     b_rally_y:[int]
     b_cooldown:[int]
+    bt_store:[int]
+    bt_road:[int]
+    bt_ground:[int]
+    bt_stages:[[int]]
+    bt_foundation:[int]
+    bt_drag:[int]
+    bt_bridge:[int]
+    bt_roles:[int]
+    ages:[int]
+    pop:[int]
+    pop_cap:[int]
+    stock:[[int]]
+    r_stocked:int
+    gathered:[[int]]
+    bt_ladder:[int]
+    r_currency:int
+    r_trade_lot:int
+    r_trade_step:int
+    r_trade_low:int
+    r_trade_high:int
+    r_trade_sell_pct:int
+    r_dock_holds:int
+    b_hold:[[int]]
+    b_want:[[int]]
+    b_resv:[[int]]
+    b_coming:[[int]]
+    b_make:[int]
+    b_site:[[int]]
+    jb_id:[int]
+    jb_unit:[int]
+    jb_from:[int]
+    jb_to:[int]
+    jb_res:[int]
+    jb_n:[int]
+    jb_phase:[int]
+    jb_want:[int]
+    road:[int]
+    rd_pct:[int]
+    rd_cost:[int]
+    rd_middle:[int]
     terrain:[int]
     amount:[int]
     pool:[int]
@@ -442,52 +482,17 @@ class WorldSave:
     b_diag:[int]
     b_queue:[[int]]
     b_inside:[[int]]
-    b_hold:[[int]]
-    b_want:[[int]]
-    b_resv:[[int]]
-    b_coming:[[int]]
-    b_make:[int]
-    b_site:[[int]]
-    jb_id:[int]
-    jb_unit:[int]
-    jb_from:[int]
-    jb_to:[int]
-    jb_res:[int]
-    jb_n:[int]
-    jb_phase:[int]
-    jb_want:[int]
-    r_currency:int
-    r_trade_lot:int
-    r_trade_step:int
-    r_trade_low:int
-    r_trade_high:int
-    r_trade_sell_pct:int
-    r_dock_holds:int
     winner:int
     defeated:[int]
     bt_line:[int]
-    bt_store:[int]
-    bt_road:[int]
-    bt_ground:[int]
-    bt_stages:[[int]]
-    bt_foundation:[int]
-    bt_drag:[int]
-    bt_bridge:[int]
     bt_name:[string]
-    bt_roles:[int]
     map_version:int
-    ages:[int]
-    pop:[int]
-    pop_cap:[int]
-    stock:[[int]]
-    r_stocked:int
-    rd_pct:[int]
-    rd_cost:[int]
-    rd_middle:[int]
-    road:[int]
+    area_speed:[int]
+    area_cost:[int]
+    area_centre:[int]
+    nav_area:[int]
     step_s:[int]
     step_d:[int]
-    gathered:[[int]]
     next_id:int
     tick:int
     shots:[int]
@@ -508,7 +513,6 @@ class WorldSave:
     slot_names:[string]
     br_id:[int]
     br_cells:[[int]]
-    bt_ladder:[int]
     rubble:dictionary<int, [int]>
     frozen_ids:[int]
     frozen_until:[int]
@@ -928,6 +932,46 @@ def world_bytes(bots:[Bot]) -> string:
         b_rally_x,
         b_rally_y,
         b_cooldown,
+        bt_store,
+        bt_road,
+        bt_ground,
+        bt_stages,
+        bt_foundation,
+        bt_drag,
+        bt_bridge,
+        bt_roles,
+        ages,
+        pop,
+        pop_cap,
+        stock,
+        r_stocked,
+        gathered,
+        bt_ladder,
+        r_currency,
+        r_trade_lot,
+        r_trade_step,
+        r_trade_low,
+        r_trade_high,
+        r_trade_sell_pct,
+        r_dock_holds,
+        b_hold,
+        b_want,
+        b_resv,
+        b_coming,
+        b_make,
+        b_site,
+        jb_id,
+        jb_unit,
+        jb_from,
+        jb_to,
+        jb_res,
+        jb_n,
+        jb_phase,
+        jb_want,
+        road,
+        rd_pct,
+        rd_cost,
+        rd_middle,
         terrain,
         amount,
         pool,
@@ -1048,52 +1092,17 @@ def world_bytes(bots:[Bot]) -> string:
         b_diag,
         b_queue,
         b_inside,
-        b_hold,
-        b_want,
-        b_resv,
-        b_coming,
-        b_make,
-        b_site,
-        jb_id,
-        jb_unit,
-        jb_from,
-        jb_to,
-        jb_res,
-        jb_n,
-        jb_phase,
-        jb_want,
-        r_currency,
-        r_trade_lot,
-        r_trade_step,
-        r_trade_low,
-        r_trade_high,
-        r_trade_sell_pct,
-        r_dock_holds,
         winner,
         defeated,
         bt_line,
-        bt_store,
-        bt_road,
-        bt_ground,
-        bt_stages,
-        bt_foundation,
-        bt_drag,
-        bt_bridge,
         bt_name,
-        bt_roles,
         map_version,
-        ages,
-        pop,
-        pop_cap,
-        stock,
-        r_stocked,
-        rd_pct,
-        rd_cost,
-        rd_middle,
-        road,
+        area_speed,
+        area_cost,
+        area_centre,
+        nav_area,
         step_s,
         step_d,
-        gathered,
         next_id,
         tick,
         shots,
@@ -1114,7 +1123,6 @@ def world_bytes(bots:[Bot]) -> string:
         slot_names,
         br_id,
         br_cells,
-        bt_ladder,
         rubble,
         frozen_ids,
         frozen_until,
@@ -1547,6 +1555,46 @@ def load_world_bytes(data:string) -> [Bot]:
     b_rally_x = s.b_rally_x
     b_rally_y = s.b_rally_y
     b_cooldown = s.b_cooldown
+    bt_store = s.bt_store
+    bt_road = s.bt_road
+    bt_ground = s.bt_ground
+    bt_stages = s.bt_stages
+    bt_foundation = s.bt_foundation
+    bt_drag = s.bt_drag
+    bt_bridge = s.bt_bridge
+    bt_roles = s.bt_roles
+    ages = s.ages
+    pop = s.pop
+    pop_cap = s.pop_cap
+    stock = s.stock
+    r_stocked = s.r_stocked
+    gathered = s.gathered
+    bt_ladder = s.bt_ladder
+    r_currency = s.r_currency
+    r_trade_lot = s.r_trade_lot
+    r_trade_step = s.r_trade_step
+    r_trade_low = s.r_trade_low
+    r_trade_high = s.r_trade_high
+    r_trade_sell_pct = s.r_trade_sell_pct
+    r_dock_holds = s.r_dock_holds
+    b_hold = s.b_hold
+    b_want = s.b_want
+    b_resv = s.b_resv
+    b_coming = s.b_coming
+    b_make = s.b_make
+    b_site = s.b_site
+    jb_id = s.jb_id
+    jb_unit = s.jb_unit
+    jb_from = s.jb_from
+    jb_to = s.jb_to
+    jb_res = s.jb_res
+    jb_n = s.jb_n
+    jb_phase = s.jb_phase
+    jb_want = s.jb_want
+    road = s.road
+    rd_pct = s.rd_pct
+    rd_cost = s.rd_cost
+    rd_middle = s.rd_middle
     terrain = s.terrain
     amount = s.amount
     pool = s.pool
@@ -1667,52 +1715,17 @@ def load_world_bytes(data:string) -> [Bot]:
     b_diag = s.b_diag
     b_queue = s.b_queue
     b_inside = s.b_inside
-    b_hold = s.b_hold
-    b_want = s.b_want
-    b_resv = s.b_resv
-    b_coming = s.b_coming
-    b_make = s.b_make
-    b_site = s.b_site
-    jb_id = s.jb_id
-    jb_unit = s.jb_unit
-    jb_from = s.jb_from
-    jb_to = s.jb_to
-    jb_res = s.jb_res
-    jb_n = s.jb_n
-    jb_phase = s.jb_phase
-    jb_want = s.jb_want
-    r_currency = s.r_currency
-    r_trade_lot = s.r_trade_lot
-    r_trade_step = s.r_trade_step
-    r_trade_low = s.r_trade_low
-    r_trade_high = s.r_trade_high
-    r_trade_sell_pct = s.r_trade_sell_pct
-    r_dock_holds = s.r_dock_holds
     winner = s.winner
     defeated = s.defeated
     bt_line = s.bt_line
-    bt_store = s.bt_store
-    bt_road = s.bt_road
-    bt_ground = s.bt_ground
-    bt_stages = s.bt_stages
-    bt_foundation = s.bt_foundation
-    bt_drag = s.bt_drag
-    bt_bridge = s.bt_bridge
     bt_name = s.bt_name
-    bt_roles = s.bt_roles
     map_version = s.map_version
-    ages = s.ages
-    pop = s.pop
-    pop_cap = s.pop_cap
-    stock = s.stock
-    r_stocked = s.r_stocked
-    rd_pct = s.rd_pct
-    rd_cost = s.rd_cost
-    rd_middle = s.rd_middle
-    road = s.road
+    area_speed = s.area_speed
+    area_cost = s.area_cost
+    area_centre = s.area_centre
+    nav_area = s.nav_area
     step_s = s.step_s
     step_d = s.step_d
-    gathered = s.gathered
     next_id = s.next_id
     tick = s.tick
     shots = s.shots
@@ -1733,7 +1746,6 @@ def load_world_bytes(data:string) -> [Bot]:
     slot_names = s.slot_names
     br_id = s.br_id
     br_cells = s.br_cells
-    bt_ladder = s.bt_ladder
     rubble = s.rubble
     frozen_ids = s.frozen_ids
     frozen_until = s.frozen_until

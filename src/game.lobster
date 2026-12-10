@@ -54,6 +54,7 @@ import .gen.json
 import .gen.sha256
 import .gen.rng
 import .gen.datalib
+import .gen.race_data
 import .gen.identity
 import .gen.effect_words
 import .lua.parse
@@ -98,6 +99,7 @@ import .game.topbar_fit
 import .game.text_field
 import .game.edge_scroll
 import .game.ui
+import .game.culture_look
 import .game.view_state
 import .game.text_cache
 import .game.levels
