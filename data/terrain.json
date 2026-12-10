@@ -8,7 +8,8 @@
    "resource": "food",
    "amount": 150,
    "depleted": "grass",
-   "note": "bug bushes: near-infinite food (instead of farms)"
+   "note": "bug bushes: near-infinite food (instead of farms)",
+   "stage_at": 50
   },
   "field": {
    "walkable": true,
@@ -26,7 +27,9 @@
    "resource": "gold",
    "amount": 800,
    "depleted": "rubble",
-   "note": "a gold deposit: the same rock as stone with gold showing; 800 gold per tile; rubble when mined out"
+   "note": "a gold deposit: the same rock as stone with gold showing; 800 gold per tile; rubble when mined out",
+   "under": "stone",
+   "stage_at": 45
   },
   "grass": {
    "walkable": true,
@@ -54,19 +57,24 @@
    "note": "blocks movement; 100 wood per tile; becomes grass when cut down",
    "resource": "wood",
    "amount": 100,
-   "depleted": "grass"
+   "depleted": "grass",
+   "mask": "growth",
+   "stage_at": 45
   },
   "rock": {
    "walkable": false,
    "colour": "#4a4238",
    "colour2": "#433b32",
-   "note": "impassable"
+   "note": "impassable",
+   "mask": "rock"
   },
   "rubble": {
    "walkable": true,
    "colour": "#6e6a5e",
    "colour2": "#666256",
-   "note": "walkable ground where stone was mined"
+   "note": "walkable ground where stone was mined",
+   "under": "stone",
+   "under_weight": 0.7
   },
   "shallows": {
    "walkable": false,
@@ -76,7 +84,9 @@
    ],
    "colour": "#3f7a7e",
    "colour2": "#3a7276",
-   "note": "shallow water: amphibians wade it (and may build on it, milestone 6), flyers cross it, others go round"
+   "note": "shallow water: amphibians wade it (and may build on it, milestone 6), flyers cross it, others go round",
+   "mask": "water",
+   "mask_weight": 0.62
   },
   "stone": {
    "walkable": false,
@@ -85,19 +95,23 @@
    "resource": "stone",
    "amount": 450,
    "depleted": "rubble",
-   "note": "a stone deposit: 450 stone per tile (350 until 2026-10-13: a side's two home deposits now hold 4500, three Castles with walls and towers to spare); becomes rubble when mined out"
+   "note": "a stone deposit: 450 stone per tile (350 until 2026-10-13: a side's two home deposits now hold 4500, three Castles with walls and towers to spare); becomes rubble when mined out",
+   "under": "stone",
+   "stage_at": 45
   },
   "swamp": {
    "walkable": true,
    "colour": "#3f5a46",
    "colour2": "#3a5442",
-   "note": "walkable; amphibious races get a speed bonus here (milestone 6, movement classes)"
+   "note": "walkable; amphibious races get a speed bonus here (milestone 6, movement classes)",
+   "mask": "swamp"
   },
   "water": {
    "walkable": false,
    "colour": "#2f5a6e",
    "colour2": "#2b5466",
-   "note": "impassable until there are boats (never, probably)"
+   "note": "impassable until there are boats (never, probably)",
+   "mask": "water"
   },
   "fallow": {
    "walkable": true,
@@ -126,7 +140,8 @@
    "resource": "food",
    "amount": 100,
    "depleted": "grass",
-   "note": "where an animal fell: food to gather (its amount is set from the animal); grass again when it's gone"
+   "note": "where an animal fell: food to gather (its amount is set from the animal); grass again when it's gone",
+   "stage_at": 45
   },
   "tree": {
    "walkable": false,
@@ -137,13 +152,21 @@
    "amount": 100,
    "depleted": "stump",
    "note": "a tree (milestone 15): 100 wood; blocks movement and sight (fog) until felled; leaves a stump. The view picks the species by the ground round it. Nobody crosses it, flyers neither (Dominic, 2026-10-17: flying over the woods was too strong; soaring over trees is for a big-winged castle unit, later)",
-   "move": []
+   "move": [],
+   "mask": "growth",
+   "mask_weight": 0.75,
+   "under": "woods",
+   "stage_at": 45
   },
   "stump": {
    "walkable": true,
    "colour": "#5b6338",
    "colour2": "#55603a",
-   "note": "where a tree stood: walkable ground with its stump"
+   "note": "where a tree stood: walkable ground with its stump",
+   "mask": "growth",
+   "mask_weight": 0.35,
+   "under": "woods",
+   "under_weight": 0.6
   },
   "river": {
    "walkable": false,
@@ -153,20 +176,26 @@
    ],
    "colour": "#2f5f72",
    "colour2": "#2b586a",
-   "note": "a river's shallow band (milestone 15): ground units go round (fords, bridges); amphibians swim it, flyers cross it. Reed Meadow's rivers have a deep middle (deep_river)"
+   "note": "a river's shallow band (milestone 15): ground units go round (fords, bridges); amphibians swim it, flyers cross it. Reed Meadow's rivers have a deep middle (deep_river)",
+   "mask": "water",
+   "mask_weight": 0.8
   },
   "deep_river": {
    "walkable": false,
    "move": [],
    "colour": "#24495a",
    "colour2": "#214455",
-   "note": "the deep middle of a river (2026-10-17): nobody crosses it, not amphibians, not flyers (Dominic: frog races swam the Reed Meadow river anywhere and won early); only fords and bridges"
+   "note": "the deep middle of a river (2026-10-17): nobody crosses it, not amphibians, not flyers (Dominic: frog races swam the Reed Meadow river anywhere and won early); only fords and bridges",
+   "mask": "water"
   },
   "ford": {
    "walkable": true,
    "colour": "#4a8084",
    "colour2": "#44787c",
-   "note": "a ford: shallow river water anyone can wade (slowly: rules.movement.terrain_speed); amphibians quicker"
+   "note": "a ford: shallow river water anyone can wade (slowly: rules.movement.terrain_speed); amphibians quicker",
+   "mask": "water",
+   "mask_weight": 0.56,
+   "under": "ford"
   },
   "wall_rubble": {
    "walkable": true,
