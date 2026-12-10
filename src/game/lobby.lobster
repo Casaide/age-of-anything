@@ -123,10 +123,10 @@ def fe_backdrop():
     ui_radial(float2_0, ws, float2 { 0.5, 0.42 }, float2 { 0.8, 0.9 }, float4 { 0.0, 0.0, 0.0, 0.15 }, float4 { 0.0, 0.0, 0.0, 0.8 })
 
 // A framed panel of a look, its crest on the top edge (theme.gd's CrestFrame).
-def fe_panel(at:float2, size:float2, lk:UiLook, crest:bool):
+def fe_panel(at:float2, size:float2, lk:UiLook, crest:string):
     ui_use(lk)
     ui_box(at, size, 1, lk.face, true)
-    if crest: tb_icon_wide("crest_" + lk.ornament, float2 { at.x + size.x / 2.0, at.y + 2.0 * fe_k }, 34.0 * fe_k)
+    if crest != "": tb_icon_wide("crest_" + crest, float2 { at.x + size.x / 2.0, at.y + 2.0 * fe_k }, 34.0 * fe_k)
 
 // A caption's colour: the look's metal, lit (theme.gd's "Caption").
 def fe_caption(lk:UiLook) -> float4: return lk.metal + (float4_1 - lk.metal) * 0.25
@@ -220,11 +220,11 @@ def fe_banner_cut(at:float2, size:float2, shape:string, tail:float) -> [float2]:
     let lift = if shape == "fringe": tail * 0.4 else: 0.0
     return [ float2 { x1, yb - lift }, float2 { x0, yb - lift } ]
 
-def fe_banner(at:float2, size:float2, lk:UiLook, team:float4, tail_d:float):
+def fe_banner(at:float2, size:float2, lk:UiLook, cl:CultureLook, team:float4, tail_d:float):
     let rod_w = 7.0 * fe_k
     let top = at.y + rod_w * 0.5
     let tail = tail_d * fe_k
-    let low = fe_banner_cut(at, size, lk.banner, tail)
+    let low = fe_banner_cut(at, size, cl.banner, tail)
     // the cloth as quads from the top edge down to each run of the cut (the cuts run right to left, x falling)
     def cloth(off:float2, cols:float4, kind:int):
         let pts = []::float2
@@ -237,9 +237,9 @@ def fe_banner(at:float2, size:float2, lk:UiLook, team:float4, tail_d:float):
                 for([ a, a + 2, a + 1, a + 1, a + 2, a + 3 ]) q: idx.push(q)
         ui_paint_poly(pts, map(pts): cols, idx, kind)
     cloth(float2 { 5.0, 7.0 } * fe_k * 0.6, float4 { 0.0, 0.0, 0.0, 0.35 }, ui_material("felt"))
-    let lum = lk.cloth.x * 0.3 + lk.cloth.y * 0.59 + lk.cloth.z * 0.11
+    let lum = cl.cloth.x * 0.3 + cl.cloth.y * 0.59 + cl.cloth.z * 0.11
     let tint = if lum > 0.4: 0.4 / lum + 0.1 else: 1.0
-    cloth(float2_0, float4 { lk.cloth.x * tint, lk.cloth.y * tint, lk.cloth.z * tint, 1.0 }, ui_material("felt"))
+    cloth(float2_0, float4 { cl.cloth.x * tint, cl.cloth.y * tint, cl.cloth.z * tint, 1.0 }, ui_material("felt"))
     // folds: soft upright bands of light and shade, light from above
     let folds = max(3, int(size.x / (70.0 * fe_k)))
     for(folds * 2) k:
@@ -259,7 +259,7 @@ def fe_banner(at:float2, size:float2, lk:UiLook, team:float4, tail_d:float):
             ui_line(a, b, 5.0 * fe_k * 0.6, float4 { 0.0, 0.0, 0.0, 0.35 })
             ui_line(a, b, 3.0 * fe_k * 0.6, team)
             ui_line(low[k - 1], p, 1.2, float4 { 0.0, 0.0, 0.0, 0.6 })
-    if lk.banner == "fringe":
+    if cl.banner == "fringe":
         var x = at.x + 3.0 * fe_k
         let yb = low[0].y
         while x < at.x + size.x - 2.0 * fe_k:
@@ -648,7 +648,8 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
     let s = fe_sides[i]
     let lk = ui_look_of(rstr(s.race, "family"))
     let team = team_rgb[i % team_rgb.length]
-    fe_panel(at, size, lk, true)
+    let cl = culture_look_of(rstr(s.race, "family"))
+    fe_panel(at, size, lk, cl.ornament)
     let pad = 20.0 * fe_k
     let x = at.x + pad
     let w = size.x - pad * 2.0
@@ -681,7 +682,7 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
     y += top_h + 10.0 * fe_k
     // the banner: the race's name, its creature and culture
     let bh = (if compact: 76.0 else: 96.0) * fe_k
-    fe_banner(float2 { x, y }, float2 { w, bh }, lk, team, if compact: 14.0 else: 26.0)
+    fe_banner(float2 { x, y }, float2 { w, bh }, lk, cl, team, if compact: 14.0 else: 26.0)
     ui_text_f(float2 { x + 20.0 * fe_k, y + 10.0 * fe_k }, rstr(s.race, "name"), fz(if compact: 28.0 else: 42.0), lk.title, 2, 2.0 * fe_k)
     let cr = creature(rstr(s.race, "creature"))
     let line = "{gstr(cr, "plural", rstr(s.race, "creature"))}  ·  {capitalize(rstr(s.race, "family"))} culture"
@@ -789,7 +790,7 @@ def fe_title_page(dt:float) -> string:
     let plaque_size = float2 { 400.0 + 48.0, 88.0 + 62.0 * 5.0 + 14.0 * 5.0 + 44.0 }
     let col_h = 90.0 + 130.0 + 33.0 + 26.0 + plaque_size.y + 20.0 + 22.0 * float(foot.length) + 10.0 * 7.0
     var y = max(0.0, (fe_h - 270.0 * 0.55 - col_h) / 2.0)
-    tb_icon_wide("crest_" + lk.ornament, float2 { cx, (y + 45.0) * fe_k }, 90.0 * fe_k)
+    tb_icon_wide("crest_" + culture_look_of("").ornament, float2 { cx, (y + 45.0) * fe_k }, 90.0 * fe_k)
     y += 100.0
     ui_text_c(cx, (y + 6.0) * fe_k, "Age of Anything", fz(104.0), lk.title, 2, 3.5 * fe_k)
     y += 140.0
@@ -819,7 +820,7 @@ def fe_settings_card() -> string:
     ui_fill(float2_0, ws, float4 { 0.0, 0.0, 0.0, 0.5 })
     let size = D(560.0, 26.0 + 66.0 + 14.0 + 3.0 * 58.0 + 58.0 + 40.0 + 50.0 + 30.0)
     let at = (ws - size) / 2.0
-    fe_panel(at, size, lk, true)
+    fe_panel(at, size, lk, culture_look_of("").ornament)
     var y = at.y + 26.0 * fe_k
     ui_text_c(ws.x / 2.0, y, "Settings", fz(44.0), lk.title, 2, 2.0 * fe_k)
     y += 66.0 * fe_k
@@ -1037,7 +1038,7 @@ def fe_setup_page(dt:float) -> string:
     let card_h = 36.0 + 52.0 + pic_h + 16.0 + 30.0 + 46.0 + 30.0
     let card_y = row_y + 110.0 + (row_h - 110.0 - 300.0 - card_h) / 2.0
     let card_at = D(cx + 8.0, card_y)
-    fe_panel(card_at, D(card_w, card_h), lk, true)
+    fe_panel(card_at, D(card_w, card_h), lk, culture_look_of("").ornament)
     var y = card_y + 26.0
     ui_text_c(mid * fe_k, y * fe_k, "BATTLEFIELD", fz(14.0), fe_caption(lk), 3, 0.0)
     y += 26.0
@@ -1130,7 +1131,7 @@ def fe_saves_card(note:string, can_host:bool) -> string:
     let shown = min(FE_SAVES, paths.length)
     let size = D(740.0, 186.0 + float(shown) * 64.0 + (if note != "" or shown == 0 or paths.length > FE_SAVES: 40.0 else: 0.0))
     let at = (ws - size) / 2.0
-    fe_panel(at, size, lk, true)
+    fe_panel(at, size, lk, culture_look_of("").ornament)
     var y = at.y + 26.0 * fe_k
     ui_text_c(ws.x / 2.0, y, "Load a game", fz(44.0), lk.title, 2, 2.0 * fe_k)
     y += 66.0 * fe_k
@@ -1160,7 +1161,7 @@ def fe_net_page() -> string:
     let rows = max(1, fe_hosts.length)
     let size = D(740.0, 470.0 + float(rows) * 60.0)
     let at = (ws - size) / 2.0
-    fe_panel(at, size, lk, true)
+    fe_panel(at, size, lk, culture_look_of("").ornament)
     let x = at.x + 40.0 * fe_k
     let w = size.x - 80.0 * fe_k
     var y = at.y + 26.0 * fe_k
