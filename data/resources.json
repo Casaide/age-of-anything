@@ -16,21 +16,24 @@
    "short": "W",
    "colour": "#a07a4a",
    "spots": "sides",
-   "staple": true
+   "staple": true,
+   "work_pose": "chop"
   },
   {
    "id": "stone",
    "name": "Stone",
    "short": "S",
    "colour": "#9a9a90",
-   "spots": true
+   "spots": true,
+   "work_pose": "mine"
   },
   {
    "id": "gold",
    "name": "Gold",
    "short": "G",
    "colour": "#e8c040",
-   "spots": true
+   "spots": true,
+   "work_pose": "mine"
   }
  ]
 }

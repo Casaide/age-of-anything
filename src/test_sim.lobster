@@ -36,6 +36,7 @@ import build.globals
 import gen.sha256
 import gen.rng
 import gen.datalib
+import gen.race_data
 import gen.identity
 import gen.pricing
 import gen.heroes
@@ -298,10 +299,10 @@ def test_stocked():
 // (cells, kind); the ticks it takes to pass x 30, how many rows it strays from row 20 on the way, and the hash at the end.
 def road_walk(roads:[[int]], pcts:[int], costs:[int] = []) -> int, int, int:
     new_world("flat_test", races0, bare0, [])
-    rd_pct = pcts
-    rd_cost = if costs.length: costs else: map(pcts) p: 10000 / p  // (cost_pct: as a pack's rules give it, by default what the speed saves)
-    rd_middle = map(pcts): 0
-    for(roads) r: set_road(r[0], r[1])
+    area_speed = pcts                                                // (road kinds are Creel's navigation areas)
+    area_cost = if costs.length: costs else: map(pcts) p: 10000 / p  // (cost_pct: as a pack's rules give it, by default what the speed saves)
+    area_centre = map(pcts): 0
+    for(roads) r: set_area(r[0], r[1])
     let id = spawn_at(0, "worker", 8 * TILE + TILE / 2, 20 * TILE + TILE / 2)
     issue_cmd(0, CMD_MOVE, [ id ], 32 * TILE + TILE / 2, 20 * TILE + TILE / 2, 0, 0)
     let t0 = tick
@@ -731,9 +732,9 @@ def test_abandoned_site():
 def road_plans() -> int:
     new_world("flat_test", races0, stocked_rules(bare0), [])
     rd_names = [ "dirt" ]
-    rd_pct = [ 150 ]
-    rd_cost = [ 66 ]
-    rd_middle = [ 0 ]
+    area_speed = [ 150 ]
+    area_cost = [ 66 ]
+    area_centre = [ 0 ]
     let hk = btype_index("house")
     bt_road[hk] = 0
     make_store("town_center", 200)
@@ -754,7 +755,7 @@ def road_plans() -> int:
     let cost = b_site[b_index_of(first)][wood]
     var walked = true
     for(cells) c: walked = walked and walks[0][c] == 1
-    check(walked and not road.length, "road plans: a plan is walked over while it waits to be built")
+    check(walked and not nav_area.length, "road plans: a plan is walked over while it waits to be built")
     lay_foundation(0, [ builder ], hk, 31, 10, 0)  // a second plan beside it: the builder is sent once the first is done
     let second = b_id[b_id.length - 1]
     let cells2 = footprint(b_index_of(second))
@@ -767,8 +768,8 @@ def road_plans() -> int:
             gone_at = t
             break
     var paved = true
-    for(cells) c: paved = paved and road[c] == 1 and walks[0][c] == 1 and occupied[c] == 0
-    for(cells2) c: paved = paved and road[c] == 1
+    for(cells) c: paved = paved and nav_area[c] == 1 and walks[0][c] == 1 and occupied[c] == 0
+    for(cells2) c: paved = paved and nav_area[c] == 1
     check(gone_at >= 0 and paved, "road plans: built, both plans become dirt road and go (at tick {gone_at})")
     check(b_hold[a][wood] == before - 2 * cost and speed_pct[0][cells[0]] == speed_row[0][terrain[cells[0]]] * 150 / 100,
           "road plans: their goods came from the store, and the road is quicker to walk")
@@ -842,9 +843,9 @@ def bridge_cross() -> int:
 def bridge_plans() -> int:
     new_world("river_test", races0, stocked_rules(bare0), [])
     rd_names = [ "dirt" ]
-    rd_pct = [ 150 ]
-    rd_cost = [ 66 ]
-    rd_middle = [ 0 ]
+    area_speed = [ 150 ]
+    area_cost = [ 66 ]
+    area_centre = [ 0 ]
     let hk = btype_index("house")
     bt_road[hk] = 0
     bt_bridge[hk] = 1
@@ -872,7 +873,7 @@ def bridge_plans() -> int:
     let k = br_id.length - 1
     let cells = map(3) x: 2 * W + 19 + x
     var walked = done_at >= 0
-    for(cells) c: walked = walked and walks[0][c] == 1 and road[c] == 1 and occupied[c] == 0
+    for(cells) c: walked = walked and walks[0][c] == 1 and nav_area[c] == 1 and occupied[c] == 0
     check(walked, "bridge plans: built (at tick {done_at}), it stands as a bridge: decked, road, no plan left")
     check(sum(b_hold[a]) < held, "bridge plans: its goods came from the store")
     let over = bridge_cross()
@@ -892,9 +893,9 @@ def test_bridge_plans():
 def test_doors_on_roads():
     new_world("flat_test", races0, stocked_rules(bare0), [])
     rd_names = [ "dirt" ]
-    rd_pct = [ 150 ]
-    rd_cost = [ 66 ]
-    rd_middle = [ 0 ]
+    area_speed = [ 150 ]
+    area_cost = [ 66 ]
+    area_centre = [ 0 ]
     let hk = btype_index("house")
     let pk = btype_index("town_center")
     bt_road[pk] = 0  // stands in as a road plan
@@ -904,7 +905,7 @@ def test_doors_on_roads():
     let sx, sy = dims(hk, 0)
     check(not can_place(0, hk, 20, 10, 0), "doors on roads: on, a house off the road is refused")
     check(lay_foundation(0, [ builder ], hk, 20, 10, 0) == 0, "doors on roads: and its order lays nothing")
-    set_road((10 + sy) * W + 20 + sx / 2, 0)
+    set_area((10 + sy) * W + 20 + sx / 2, 0)
     check(can_place(0, hk, 20, 10, 0), "doors on roads: with road at its door it goes up")
     check(not can_place(0, hk, 20 + sx, 10, 0), "doors on roads: road beside its door is not enough")
     let plan = lay_foundation(0, [ builder ], pk, 34 + sx / 2, 10 + sy, 0)
