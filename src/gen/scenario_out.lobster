@@ -33,7 +33,7 @@ def scenario_tokens() -> [string]:
     so("MAP")
     sov([ W, H, walks.length, has_heights ])
     for(walks) g: sov(g)
-    for([ terrain, amount, pool, occupied, walk_over, cliff, ramp, level, deck, high, opaque, gate ]) g: sov(g)
+    for([ terrain, amount, pool, occupied, walk_over, cliff, ramp, level, deck, high, opaque, pass_team ]) g: sov(g)
     sol(resource_cells)
     so("TERRAIN")
     soi(tr_walk.length)

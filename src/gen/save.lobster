@@ -362,25 +362,27 @@ class WorldSave:
     rd_pct:[int]
     rd_cost:[int]
     rd_middle:[int]
-    terrain:[int]
+    gate:[int]
     amount:[int]
     pool:[int]
+    resource_cells:[int]
+    tr_res:[int]
+    tr_amount:[int]
+    tr_depleted:[int]
+    tr_reseed:[int]
+    tr_cleared:[int]
+    fog_left:[[int]]
+    terrain:[int]
     occupied:[int]
     walk_over:[int]
     cliff:[int]
     ramp:[int]
     deck:[int]
     high:[int]
-    gate:[int]
+    pass_team:[int]
     lane_teams:[int]
-    resource_cells:[int]
     tr_walk:[int]
     tr_move:[int]
-    tr_res:[int]
-    tr_amount:[int]
-    tr_depleted:[int]
-    tr_reseed:[int]
-    tr_cleared:[int]
     tr_opaque:[int]
     tr_grows:[int]
     tr_grow_ticks:[int]
@@ -505,7 +507,6 @@ class WorldSave:
     sp_cursor:[int]
     sp_used:[int]
     fog_ground:[[int]]
-    fog_left:[[int]]
     fog_watch:[int]
     t_slot:[string]
     resource_names:[string]
@@ -972,25 +973,27 @@ def world_bytes(bots:[Bot]) -> string:
         rd_pct,
         rd_cost,
         rd_middle,
-        terrain,
+        gate,
         amount,
         pool,
+        resource_cells,
+        tr_res,
+        tr_amount,
+        tr_depleted,
+        tr_reseed,
+        tr_cleared,
+        fog_left,
+        terrain,
         occupied,
         walk_over,
         cliff,
         ramp,
         deck,
         high,
-        gate,
+        pass_team,
         lane_teams,
-        resource_cells,
         tr_walk,
         tr_move,
-        tr_res,
-        tr_amount,
-        tr_depleted,
-        tr_reseed,
-        tr_cleared,
         tr_opaque,
         tr_grows,
         tr_grow_ticks,
@@ -1115,7 +1118,6 @@ def world_bytes(bots:[Bot]) -> string:
         sp_cursor,
         sp_used,
         fog_ground,
-        fog_left,
         fog_watch,
         t_slot,
         resource_names,
@@ -1595,25 +1597,27 @@ def load_world_bytes(data:string) -> [Bot]:
     rd_pct = s.rd_pct
     rd_cost = s.rd_cost
     rd_middle = s.rd_middle
-    terrain = s.terrain
+    gate = s.gate
     amount = s.amount
     pool = s.pool
+    resource_cells = s.resource_cells
+    tr_res = s.tr_res
+    tr_amount = s.tr_amount
+    tr_depleted = s.tr_depleted
+    tr_reseed = s.tr_reseed
+    tr_cleared = s.tr_cleared
+    fog_left = s.fog_left
+    terrain = s.terrain
     occupied = s.occupied
     walk_over = s.walk_over
     cliff = s.cliff
     ramp = s.ramp
     deck = s.deck
     high = s.high
-    gate = s.gate
+    pass_team = s.pass_team
     lane_teams = s.lane_teams
-    resource_cells = s.resource_cells
     tr_walk = s.tr_walk
     tr_move = s.tr_move
-    tr_res = s.tr_res
-    tr_amount = s.tr_amount
-    tr_depleted = s.tr_depleted
-    tr_reseed = s.tr_reseed
-    tr_cleared = s.tr_cleared
     tr_opaque = s.tr_opaque
     tr_grows = s.tr_grows
     tr_grow_ticks = s.tr_grow_ticks
@@ -1738,7 +1742,6 @@ def load_world_bytes(data:string) -> [Bot]:
     sp_cursor = s.sp_cursor
     sp_used = s.sp_used
     fog_ground = s.fog_ground
-    fog_left = s.fog_left
     fog_watch = s.fog_watch
     t_slot = s.t_slot
     resource_names = s.resource_names
