@@ -93,6 +93,7 @@ import .game.ground
 import .game.doodads
 import .game.paths
 import .game.fx
+import game.text_fit
 import .game.topbar_fit
 import .game.text_field
 import .game.edge_scroll

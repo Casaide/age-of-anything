@@ -85,6 +85,7 @@ import vec
 import game.cursor_images
 import gl
 import game.window_mode
+import game.text_fit
 import game.topbar_fit
 import game.text_field
 import game.fog_look
