@@ -18,6 +18,9 @@ lib_reset_add("race data"):
     lib_lexicon = jobj()
     lib_stopwords = []
 
+// A mod may change the words (lexicon.json), which Creel doesn't read: race_check_pack checks them (Casaide/creel#346).
+pack_data_add("race data", [ "lexicon.json" ]) d: ""
+
 pack_reader_add("race data") p:
     let uq = pack_file(p, "uniques.json")
     if uq: lib_uniques = mod_merge(lib_uniques, at(uq, "themes"))
