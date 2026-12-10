@@ -4,7 +4,7 @@
 
 // Whether cell c is road, or a road plan of player 0's.
 def is_road_at(c:int) -> bool:
-    if road.length and road[c] > 0: return true
+    if nav_area.length and nav_area[c] > 0: return true
     let b = b_index_of(occupied[c])
     return b >= 0 and b_owner[b] == 0 and bt_road[b_kind[b]] >= 0
 
