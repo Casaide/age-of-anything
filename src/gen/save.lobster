@@ -358,6 +358,10 @@ class WorldSave:
     jb_n:[int]
     jb_phase:[int]
     jb_want:[int]
+    road:[int]
+    rd_pct:[int]
+    rd_cost:[int]
+    rd_middle:[int]
     terrain:[int]
     amount:[int]
     pool:[int]
@@ -483,10 +487,10 @@ class WorldSave:
     bt_line:[int]
     bt_name:[string]
     map_version:int
-    rd_pct:[int]
-    rd_cost:[int]
-    rd_middle:[int]
-    road:[int]
+    area_speed:[int]
+    area_cost:[int]
+    area_centre:[int]
+    nav_area:[int]
     step_s:[int]
     step_d:[int]
     next_id:int
@@ -964,6 +968,10 @@ def world_bytes(bots:[Bot]) -> string:
         jb_n,
         jb_phase,
         jb_want,
+        road,
+        rd_pct,
+        rd_cost,
+        rd_middle,
         terrain,
         amount,
         pool,
@@ -1089,10 +1097,10 @@ def world_bytes(bots:[Bot]) -> string:
         bt_line,
         bt_name,
         map_version,
-        rd_pct,
-        rd_cost,
-        rd_middle,
-        road,
+        area_speed,
+        area_cost,
+        area_centre,
+        nav_area,
         step_s,
         step_d,
         next_id,
@@ -1583,6 +1591,10 @@ def load_world_bytes(data:string) -> [Bot]:
     jb_n = s.jb_n
     jb_phase = s.jb_phase
     jb_want = s.jb_want
+    road = s.road
+    rd_pct = s.rd_pct
+    rd_cost = s.rd_cost
+    rd_middle = s.rd_middle
     terrain = s.terrain
     amount = s.amount
     pool = s.pool
@@ -1708,10 +1720,10 @@ def load_world_bytes(data:string) -> [Bot]:
     bt_line = s.bt_line
     bt_name = s.bt_name
     map_version = s.map_version
-    rd_pct = s.rd_pct
-    rd_cost = s.rd_cost
-    rd_middle = s.rd_middle
-    road = s.road
+    area_speed = s.area_speed
+    area_cost = s.area_cost
+    area_centre = s.area_centre
+    nav_area = s.nav_area
     step_s = s.step_s
     step_d = s.step_d
     next_id = s.next_id
