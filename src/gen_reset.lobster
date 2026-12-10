@@ -10,7 +10,7 @@ import std
 import build.globals
 
 // Every sim global, in core/ and lib/ wherever they are (Creel's and its addons': build/globals), then the match setup's.
-let files = append(creel_sim_files(), [ "gen/setup.lobster", "gen/start.lobster", "gen/race_to_types.lobster" ])
+let files = append(creel_sim_files(), [ "gen/setup.lobster", "gen/start.lobster", "gen/race_to_types.lobster", "gen/modes.lobster" ])
 
 var reset = "def reset_world():\n"
 var decl = ""

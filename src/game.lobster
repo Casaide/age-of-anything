@@ -102,6 +102,7 @@ import .game.view_state
 import .game.text_cache
 import .game.levels
 import .game.perf
+import .game.perf_house
 import .game.pace
 import .game.window_mode
 import .game.window_switch
@@ -1261,6 +1262,7 @@ def make_match() -> bool:
         let keep_rules = su_rules
         reset_world()
         start_world(args[1])
+        mode_hold = extra("match2")[1]  // (ours in the scenario: the Siege mode, gen/modes)
         su_units = keep_units
         su_btypes = keep_btypes
         su_races = keep_races

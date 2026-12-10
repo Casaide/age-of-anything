@@ -353,7 +353,6 @@ class WorldSave:
     wonder_ids:[int]
     wonder_since:[int]
     wonder_owners:[int]
-    mode_hold:int
     solid_px:[int]
     solid_py:[int]
     r_splash_friend_pct:int
@@ -593,6 +592,7 @@ class WorldSave:
     su_fx:[[JV]]
     ai_tokens:[string]
     su_races:[JV]
+    mode_hold:int
     cfg_nums:dictionary<string, int>
     cfg_strs:dictionary<string, [string]>
     sight_cache:dictionary<int, [int]>
@@ -959,7 +959,6 @@ def world_bytes(bots:[Bot]) -> string:
         wonder_ids,
         wonder_since,
         wonder_owners,
-        mode_hold,
         solid_px,
         solid_py,
         r_splash_friend_pct,
@@ -1199,6 +1198,7 @@ def world_bytes(bots:[Bot]) -> string:
         su_fx,
         ai_tokens,
         su_races,
+        mode_hold,
         cfg_nums,
         cfg_strs,
         sight_cache,
@@ -1578,7 +1578,6 @@ def load_world_bytes(data:string) -> [Bot]:
     wonder_ids = s.wonder_ids
     wonder_since = s.wonder_since
     wonder_owners = s.wonder_owners
-    mode_hold = s.mode_hold
     solid_px = s.solid_px
     solid_py = s.solid_py
     r_splash_friend_pct = s.r_splash_friend_pct
@@ -1818,6 +1817,7 @@ def load_world_bytes(data:string) -> [Bot]:
     su_fx = s.su_fx
     ai_tokens = s.ai_tokens
     su_races = s.su_races
+    mode_hold = s.mode_hold
     cfg_nums.clear()
     cfg_strs.clear()
     sight_cache.clear()

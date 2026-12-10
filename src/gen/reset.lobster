@@ -350,7 +350,6 @@ var stashed_wonder_hold = 0
 var stashed_wonder_ids = []::int
 var stashed_wonder_since = []::int
 var stashed_wonder_owners = []::int
-var stashed_mode_hold = -1
 var stashed_solid_px = []::int
 var stashed_solid_py = []::int
 var stashed_r_splash_friend_pct = 100
@@ -590,6 +589,7 @@ var stashed_su_rng = new_rng(1)
 var stashed_su_fx = []::[JV]
 var stashed_ai_tokens = []::string
 var stashed_su_races = []::JV
+var stashed_mode_hold = -1
 
 def reset_world():
     // core/state.lobster
@@ -958,7 +958,6 @@ def reset_world():
     wonder_ids = []::int
     wonder_since = []::int
     wonder_owners = []::int
-    mode_hold = -1
     // lib/movement.lobster
     solid_px = []::int
     solid_py = []::int
@@ -1208,6 +1207,8 @@ def reset_world():
     ai_tokens = []::string
     // gen/race_to_types.lobster
     su_races = []::JV
+    // gen/modes.lobster
+    mode_hold = -1
 
 def stash_world():
     stashed_bd_id = bd_id
@@ -1560,7 +1561,6 @@ def stash_world():
     stashed_wonder_ids = wonder_ids
     stashed_wonder_since = wonder_since
     stashed_wonder_owners = wonder_owners
-    stashed_mode_hold = mode_hold
     stashed_solid_px = solid_px
     stashed_solid_py = solid_py
     stashed_r_splash_friend_pct = r_splash_friend_pct
@@ -1800,6 +1800,7 @@ def stash_world():
     stashed_su_fx = su_fx
     stashed_ai_tokens = ai_tokens
     stashed_su_races = su_races
+    stashed_mode_hold = mode_hold
 
 def unstash_world():
     bd_id = stashed_bd_id
@@ -2152,7 +2153,6 @@ def unstash_world():
     wonder_ids = stashed_wonder_ids
     wonder_since = stashed_wonder_since
     wonder_owners = stashed_wonder_owners
-    mode_hold = stashed_mode_hold
     solid_px = stashed_solid_px
     solid_py = stashed_solid_py
     r_splash_friend_pct = stashed_r_splash_friend_pct
@@ -2392,3 +2392,4 @@ def unstash_world():
     su_fx = stashed_su_fx
     ai_tokens = stashed_ai_tokens
     su_races = stashed_su_races
+    mode_hold = stashed_mode_hold
