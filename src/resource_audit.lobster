@@ -14,6 +14,7 @@ import gen.json
 import gen.sha256
 import gen.rng
 import gen.datalib
+import gen.race_data
 import gen.identity
 import gen.pricing
 import gen.heroes

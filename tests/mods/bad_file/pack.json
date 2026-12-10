@@ -2,5 +2,9 @@
  "id": "bad_file",
  "name": "bad_file",
  "version": "0.1.0",
- "description": "A refusal fixture (tests/run_tests.gd _test_mods): this mod must be refused."
+ "description": "A refusal fixture (src/run_tests.lobster g_mods): this mod must be refused.",
+ "depends": [
+  "age_of_anything@0.21"
+ ],
+ "data": "data"
 }

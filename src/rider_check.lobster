@@ -16,6 +16,7 @@ import gen.json
 import gen.rng
 import gen.sha256
 import gen.datalib
+import gen.race_data
 import gen.identity
 import view.vox
 import view.voxel
