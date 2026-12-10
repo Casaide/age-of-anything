@@ -45,7 +45,7 @@ def road_style(kind:int) -> string:
     return if str_index(PATH_STYLES, st) >= 0: st else: "road"
 
 // What is on cell c now, as road_painted counts it.
-def road_here(c:int, plans:[int]) -> int: return if road.length and road[c] > 0: 2 elif plans[c] != 0: 1 else: 0
+def road_here(c:int, plans:[int]) -> int: return if nav_area.length and nav_area[c] > 0: 2 elif plans[c] != 0: 1 else: 0
 
 // The roads and plans seen since the last call, added to the paths (game/paths' path_out): a cell's centre joined to
 // each neighbour's with as much, or a dot alone. True if any were added. A cell keeps the most it has shown.
@@ -61,7 +61,7 @@ def road_paths() -> bool:
         if now > road_painted[c] and fog[ME][c] != 0:
             road_painted[c] = now
             added = true
-            let style = if now == 2: road_style(road[c] - 1) else: "trail"
+            let style = if now == 2: road_style(nav_area[c] - 1) else: "trail"
             let width = if now == 2: ROAD_WIDTH else: PLAN_WIDTH
             let mid = float2 { float(c % W) + 0.5, float(c / W) + 0.5 }
             path_out.push(PathLaid { style, width, [ mid - float2 { 0.01, 0.0 }, mid + float2 { 0.01, 0.0 } ] })
