@@ -600,20 +600,6 @@ def card_lines(k:int) -> [string]:
 // The UI's direction (data/ui.json): the rules' "ui_direction" (a mod's own look, e.g. Steading's slate, #127), else ui.json's.
 def hud_direction() -> string: return gstr(su_rules, "ui_direction", gstr(lib_data("ui.json"), "direction", "timber"))
 
-// A direction's own look, no culture's on it (Creel's ui_look_of with no culture, for a direction other than ui.json's).
-def direction_look(dir:JV) -> UiLook:
-    def c(k:string, f:string) -> float4: return hex4(gstr(dir, k, f))
-    let lk = UiLook { c("frame_colour", "#9a7438"), c("colour", "#4a3220"), c("button_colour", "#6a4a2c"), c("primary_colour", "#7a2a18"),
-                      c("well", "#17110b"), c("accent", "#f2c94c"), c("text", "#f4e9cf"), c("dim", "#c4b493"), c("title", "#f6d77a"), c("metal", "#c09048") }
-    lk.frame_mat = ui_material(gstr(dir, "frame", "bronze"))
-    lk.panel_mat = ui_material(gstr(dir, "panel", "wood"))
-    lk.button_mat = ui_material(gstr(dir, "button", "wood"))
-    lk.primary_mat = ui_material(gstr(dir, "primary", "lacquer"))
-    lk.ornament = gstr(dir, "ornament", "sun")
-    lk.banner = gstr(dir, "banner", "swallowtail")
-    lk.cloth = lk.face * float4 { 1.15, 1.15, 1.15, 1.0 } + float4 { 0.06, 0.06, 0.06, 0.0 }
-    return lk
-
 def hud_look():
     let fam = rstr(su_races[ME], "family")
     if fam == hud_culture: return
@@ -621,7 +607,7 @@ def hud_look():
     let d = lib_data("ui.json")
     let dir = at(at(d, "directions"), hud_direction())
     ui_setup(fam)
-    if not gbool(dir, "culture_faces", true): ui_use(direction_look(dir))  // (a direction that keeps its own faces: no culture's, #127)
+    if not gbool(dir, "culture_faces", true): ui_use(ui_look_dir(dir))  // (a direction that keeps its own faces: no culture's, #127)
     hud_crest = gstr(gobj(family(fam), "ui"), "ornament", gstr(dir, "ornament", "sun"))
 
 // ---- the panel
