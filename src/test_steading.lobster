@@ -377,7 +377,7 @@ def play() -> int:
     check(hook_building_get(col_out, coal_mine) == 1 and miner_home, "steading: a worked-out mine stops, its miner waiting at its door (out {hook_building_get(col_out, coal_mine)}, home {miner_home})")
     check(gathered[res("iron_ore")][0] > 0 and gathered[res("gold_ore")][0] > 0, "steading: the iron and gold mines dig ore")
     check(gatherers_ok and gathered[w][0] > 0 and gathered[st][0] > 0, "steading: wood and stone come in, cut only by the specialists ({gathered[w][0]} wood, {gathered[st][0]} stone)")
-    let dragged_built = (filter(dragged) c: road[c] > 0).length
+    let dragged_built = (filter(dragged) c: nav_area[c] > 0).length
     check(planned == 5 and dragged_built == 5 and rd_names.length == 1, "steading: a road dragged 5 cells long is built, a road cell each ({dragged_built} of {planned})")
     check(most_builders >= 2 and most_builders <= 3, "steading: idle serfs help build a site, no more than 3 sent at once ({most_builders})")
     check(site_walked, "steading: serfs walk across a site while it goes up")
@@ -514,7 +514,7 @@ def big_town(dx:int, dy:int) -> int:
         for(u_x.length) i:
             if u_owner[i] == 0: stuck_most = max(stuck_most, u_stuck[i])
             if u_owner[i] == 0 and t_carrier[u_kind[i]] != 0 and u_carry[i] > 0 and u_moving[i] != 0 and t > 6000:  // (once the roads are laid)
-                if road.length and road[cell_of(u_x[i], u_y[i])] > 0:
+                if nav_area.length and nav_area[cell_of(u_x[i], u_y[i])] > 0:
                     on_road++
                     if min(abs(u_x[i] % TILE - TILE / 2), abs(u_y[i] % TILE - TILE / 2)) > TILE / 5: off_line++
                 else: off_road++

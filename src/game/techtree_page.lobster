@@ -736,7 +736,7 @@ def tree_tick() -> bool:
             ki--
         ui_box(side_at, side_size, 1, lk.face, true)
         ui_box(tree_at, tree_size, 1, lk.face, true)
-        tb_icon_wide("crest_" + lk.ornament, float2 { side_at.x + side_size.x / 2.0, side_at.y + 2.0 * k }, 34.0 * k)
+        tb_icon_wide("crest_" + culture_look_of(rstr(tt_race, "family")).ornament, float2 { side_at.x + side_size.x / 2.0, side_at.y + 2.0 * k }, 34.0 * k)
     ui_flush()
     // the race panel (scrolled under its frame)
     tt_scissor(side_in, side_in_size)
