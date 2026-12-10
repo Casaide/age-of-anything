@@ -4,6 +4,7 @@
 # with "update" (then look at the diff before committing it).
 #   ./golden.sh [update] [section ...]       sections: races races_anything starts buildings effects
 cd "$(dirname "$0")"
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
 update=0
 [ "$1" = update ] && { update=1; shift; }
@@ -16,9 +17,9 @@ mkdir -p "$out"
 bad=0
 for s in $sections; do
 	case "$s" in
-		races) { tr '\n' '\0' < "$PROMPTS_FILE" | xargs -0 "$LOBSTER" races.lobster -- default; } 2>&1 | grep -v warning > "$out/$s.txt" ;;
-		races_anything) { tr '\n' '\0' < "$PROMPTS_FILE" | xargs -0 "$LOBSTER" races.lobster -- anything; } 2>&1 | grep -v warning > "$out/$s.txt" ;;
-		*) "$LOBSTER" golden.lobster -- "$s" 2>&1 | grep -v warning > "$out/$s.txt" ;;
+		races) { tr '\n' '\0' < "$PROMPTS_FILE" | xargs -0 "$LOBSTER" $CREEL_IMPORTS races.lobster -- default; } 2>&1 | grep -v warning > "$out/$s.txt" ;;
+		races_anything) { tr '\n' '\0' < "$PROMPTS_FILE" | xargs -0 "$LOBSTER" $CREEL_IMPORTS races.lobster -- anything; } 2>&1 | grep -v warning > "$out/$s.txt" ;;
+		*) "$LOBSTER" $CREEL_IMPORTS golden.lobster -- "$s" 2>&1 | grep -v warning > "$out/$s.txt" ;;
 	esac
 	if [ $update = 1 ]; then
 		cp "$out/$s.txt" "golden/$s.txt"

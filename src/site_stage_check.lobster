@@ -2,13 +2,14 @@
 // base game's, nothing seen hangs in the air (each part stands on the ground or on a part seen under it), and no
 // part of the roof, and no lit window or lantern, shows before the building is finished (#208).
 //   lobster site_stage_check.lobster
-import from "../creel/src"
 import game.deps
 import model.buildings
 import model.future
 import model.steading
 import model.buildings2
 import model.build_stages
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 fatal(gl.window("site_stage_check", 64, 64, gl.window_init_no_vsync))  // (models load their textures)
 data_load()

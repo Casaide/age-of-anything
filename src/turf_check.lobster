@@ -2,13 +2,14 @@
 // ground, covers its whole stage in opaque ground. (It once set only a few of the terrain shader's uniforms, so on the
 // first setup page after a launch tile_h was 0 and every pixel fell off the map.)
 //   lobster turf_check.lobster
-import from "../creel/src"
 import game.deps
 import view.atmosphere
 import game.relief
 import game.fog_look
 import game.ground
 import game.turf
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 fatal(gl.window("turf_check", 64, 64, gl.window_init_no_vsync))
 fatal(gl.load_materials(SPRITE_SHADERS, true))

@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -45,6 +44,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -62,7 +62,9 @@ import net.lockstep
 import net.lan
 import net.swarm
 import game.build_id
-// The lobby's home-network pieces (creel/src/net/lan.lobster), headless (#498):
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
+// The lobby's home-network pieces (Creel's net/lan.lobster), headless (#498):
 // - this machine's address read from what each OS's tool prints (the Deck's hostname has no -I: its scan found nobody)
 // - the network version: data the sim reads splits builds; files only the looks read (atmosphere, sound, tips) don't
 var bad = 0

@@ -15,13 +15,15 @@ cmp -s "$LOBSTER" "$macos/lobster" || cp -f "$LOBSTER" "$macos/lobster"
 ln -sfn "$lobster_root/data" "$macos/data"  # (Lobster looks beside its binary)
 ln -sfn "$lobster_root/modules" "$macos/modules"
 
-# (the launcher, for Finder and `open`: play.sh runs the lobster inside with its own options)
-cat > "$macos/launcher.tmp" <<'EOF'
+# (the launcher, for Finder and `open`: play.sh runs the lobster inside with its own options. Finder's PATH has no
+# creel command, so the installed Creel's import path is written in now, #265)
+imports="$("$here/tools/creel.sh" imports)"
+cat > "$macos/launcher.tmp" <<EOF
 #!/bin/sh
-macos="$(cd "$(dirname "$0")" && pwd)"
-cd "$macos/../../../../../src"
+macos="\$(cd "\$(dirname "\$0")" && pwd)"
+cd "\$macos/../../../../../src"
 . ./bake_cache.sh
-exec "$macos/lobster" game.lobster -- none lobby lobby
+exec "\$macos/lobster" $imports game.lobster -- none lobby lobby
 EOF
 chmod +x "$macos/launcher.tmp"
 mv -f "$macos/launcher.tmp" "$macos/age-of-anything"

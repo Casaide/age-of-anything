@@ -1,6 +1,5 @@
-// The game's side of Creel's MCP (creel/mcp/README.md): a headless match an agent starts, steps, orders, reads and
-// saves while it works on the game or a mod. Run by creel/mcp/creel-mcp.js (with ../creel-mcp.json), not by hand.
-import from "../creel/src"
+// The game's side of Creel's MCP (Creel's mcp/README.md): a headless match an agent starts, steps, orders, reads and
+// saves while it works on the game or a mod. Run by `creel mcp` (its settings: creel.json's "mcp"), not by hand.
 import std
 import vec
 import dictionary
@@ -50,6 +49,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -62,6 +62,8 @@ import gen.reset
 import gen.save
 import testkit.kit
 import mcp.serve
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 lib_load("../data")
 id_load("../data")

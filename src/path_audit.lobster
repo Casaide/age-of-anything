@@ -12,7 +12,6 @@
 // Run from src:  lobster path_audit.lobster -- [minutes] [map|bushes|hunt|farms|reeds ...] [seeds:7,8,9]
 // (8 minutes on flat_test and choke_test by default; seeds: each map once per seed, AUDIT_SEEDS in GDScript)
 
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -60,6 +59,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -70,6 +70,8 @@ import lua.lua
 import lua.api
 import gen.reset
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 7
 let WINDOW = 20  // ticks of history per unit for jitter and treading

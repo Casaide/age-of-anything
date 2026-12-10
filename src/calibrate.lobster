@@ -29,7 +29,6 @@
 //       what each soldiers' research does to the lines it reaches (with it, one side only, vs without, against the
 //       panel), and the counters it flips; castle: the cultures' and creatures' own research (measured, not fitted).
 // Under D-193 this belongs with the generator in the race-generation toolkit module (modules/racegen), not the engine.
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -79,6 +78,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -90,6 +90,8 @@ import lua.api
 import gen.reset
 import gen.balance
 import gen.counters
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let PANEL_ODD = 2     // the panel: a line of each role, and this many lines of odd creatures (D-200)
 let TRAIN_RACES = 40  // training races an age, then more only for the parts in fewer than COVER lines

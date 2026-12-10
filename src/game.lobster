@@ -7,7 +7,6 @@
 //   Q E R T Y F G H J on a building: research;  M: sound on / off;  the minimap (bottom right): click to look there
 //   WASD / arrows / screen edges: scroll;  wheel: zoom;  space: pause;  + / -: speed;  Ctrl/Cmd + / -: the HUD's size
 
-import from "../creel/src"
 import std
 import vec
 import color
@@ -50,6 +49,7 @@ import .lib.expand
 import .lib.bot
 import .lib.walls_ai
 import .lib.world
+import .lib.scenario
 import .gen.json
 import .gen.sha256
 import .gen.rng
@@ -229,7 +229,7 @@ for(args) a, k:
         if key == "army": army_n = string_to_int(val)
         if key == "place": place_arg = val
         if key == "join": join_ip = val
-        if key == "dht": swarm_setup.extra = "--bootstrap " + val  // dht:<host:port>: online play on a local test DHT (creel/sidecar/test/testnet.js)
+        if key == "dht": swarm_setup.extra = "--bootstrap " + val  // dht:<host:port>: online play on a local test DHT (Creel's sidecar/test/testnet.js)
         if key == "swap":
             let sp, sa = split_string(val, "@")
             swap_arg = sp
@@ -279,6 +279,7 @@ import .game.voxel_units
 import .game.roads
 import .game.town  // (here: it uses the views)
 import .game.glows
+import game.walk
 import .game.world_draw
 import .game.match_loop
 
@@ -636,6 +637,8 @@ import .game.build_id
 import .game.turf
 import .game.lobby
 import .game.boot
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // Control groups shown (Dominic, 2026-10-26: "visible somewhere, at least as a number on the units",
 // then "only when you select the group"): a small number by each selected unit that's in a group (its

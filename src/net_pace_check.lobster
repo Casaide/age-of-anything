@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -45,6 +44,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -63,6 +63,8 @@ import net.lan
 import net.swarm
 import net.room
 import game.levels
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // A network match paced as the game plays it, headless (#151 in Creel): net_check's two processes, each stepping its frames
 // at 60 a second with sim_owe and sim_run's rules (time owed, a turn not in yet waits). The joiner loads late:<s> later;

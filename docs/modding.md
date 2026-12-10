@@ -221,7 +221,7 @@ what's drawn, so they stay out of the mod's signature. `mods/steading` is the ex
 ## 4c. Rules of your own: Lua
 
 A mod's own rules go in `data/hooks/*.lua`: what happens each tick, whether a building may go where it's placed, what a
-hit does, and so on. They run in Creel's sandbox (`creel/docs/lua.md`: the language, the hooks and the API): integers
+hit does, and so on. They run in Creel's sandbox ([Creel's `docs/lua.md`](https://github.com/Casaide/creel/blob/main/docs/lua.md): the language, the hooks and the API): integers
 only, a step budget, no files or clock, and state kept only in declared columns, so a match stays the same on every
 machine. Settings stay in the mod's data (its rules file), read by the Lua as the match starts. `mods/steading` is the
 example: doors on roads, builders who come (and come back) and idle villagers who wait by the store in `economy.lua`,

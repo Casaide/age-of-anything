@@ -4,6 +4,7 @@
 # Usage: src/icons.sh
 set -e
 cd "$(dirname "$0")/.."
+CREEL_IMPORTS="$(tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 mkdir -p src/icons/glyph
 for f in assets/art/icons/*.svg assets/art/icons/glyph/*.svg; do
 	o=src/icons/${f#assets/art/icons/}
@@ -15,7 +16,7 @@ for f in assets/art/cursors/*.svg; do
 done
 src/icons_cursors.sh
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
-(cd src && "$LOBSTER" icons_crests.lobster) | while read -r orn light mid dark; do
+(cd src && "$LOBSTER" $CREEL_IMPORTS icons_crests.lobster) | while read -r orn light mid dark; do
 	sed -e "s/{L}/$light/g" -e "s/{M}/$mid/g" -e "s/{D}/$dark/g" "assets/art/ui/crest_$orn.svg" | rsvg-convert -z 2 -o "src/icons/crest_$orn.png"
 done
 src/icons_game.sh

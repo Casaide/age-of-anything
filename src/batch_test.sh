@@ -25,6 +25,7 @@ has_not() { ! grep -q "$2" "$1"; }
 # The stand-in: run_tests takes three seconds, test_heroes one, test_2v2 kills the job that runs it before it can report.
 cat > "$work/lobster" <<'EOF'
 #!/bin/sh
+while [ "$1" = "--import" ]; do shift 2; done   # (Creel's folders on the import path, #265)
 case "$1" in
 	run_tests.lobster) sleep 3; echo "stand-in run_tests" ;;
 	test_heroes.lobster) sleep 1; echo "stand-in test_heroes" ;;

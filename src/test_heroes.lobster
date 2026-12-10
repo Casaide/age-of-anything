@@ -10,7 +10,6 @@
 // run, Heroes.why_not's reasons are hero_barred (a yes or no) with the state behind each reason checked
 // ("on the way": in a queue; "revives in": the revival wait), and the hero_fell / hero_up events (the
 // Lobster sim has none for heroes) are read from hero_id and hero_fell.
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -57,6 +56,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -66,6 +66,8 @@ import gen.start
 import lua.lua
 import lua.api
 import gen.reset
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 20261014
 let SPAWN_JITTER = 400  // World.SPAWN_JITTER

@@ -1,7 +1,7 @@
 #!/bin/sh
-# The online-play sidecar (creel/sidecar, #44) made ready to run on one platform with nothing to install there:
+# The online-play sidecar (Creel's sidecar/, #44) made ready to run on one platform with nothing to install there:
 # sidecar.js and its node_modules for that platform only (the bare runtime, Hyperswarm and their native parts; the
-# other platforms' builds are left out). The game finds it at ../creel/sidecar from src/ (creel/src/net/swarm.lobster).
+# other platforms' builds are left out). The game finds it at sidecar/ in src/ (Creel's net-p2p addon, net/swarm.lobster).
 # Usage: tools/sidecar_pack.sh <platform> <out dir>   platform: darwin-arm64, darwin-x64, linux-x64 (the Deck)...
 # Needs node and npm on this machine only. Quick when nothing changed: the out dir keeps a stamp of what it holds.
 set -e
@@ -9,8 +9,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 target="$1"
 out="$2"
 [ -n "$target" ] && [ -n "$out" ] || { echo "usage: tools/sidecar_pack.sh <platform> <out dir>"; exit 1; }
-src="$root/creel/sidecar"
-[ -f "$src/sidecar.js" ] || { echo "no creel/sidecar: git submodule update --init"; exit 1; }
+src="$("$root/tools/creel.sh")/sidecar"
+[ -f "$src/sidecar.js" ] || { echo "no sidecar/ in the installed Creel ($src)"; exit 1; }
 command -v npm > /dev/null || { echo "the online-play sidecar needs node and npm on this machine (https://nodejs.org)"; exit 1; }
 os="${target%-*}"
 cpu="${target#*-}"

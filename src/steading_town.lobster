@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -48,6 +47,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -60,6 +60,8 @@ import gen.reset
 import gen.save
 import testkit.kit
 import game.steading_lay
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // A Steading town for pictures (#104): the bot doesn't build the economy's chains, so this lays one out by script on
 // Steading Vale, plays it headless and saves it, to be loaded in the game for a capture:

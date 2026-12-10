@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -48,6 +47,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -59,6 +59,8 @@ import lua.api
 import gen.reset
 import testkit.kit
 import view.shot_look
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // Shots look faster, and land when they always did (#175). Headless and seeded: archers fight, and every shot's landing
 // tick is the sim's flight; the drawn flight is shorter and ends exactly then; the sim never reads the look.

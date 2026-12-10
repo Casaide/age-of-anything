@@ -11,7 +11,6 @@
 // age-up barred by a missing building. Tech.bpct's building percents are read where the sim keeps them
 // (bm_research_time, bm_age_time, a farm's food in bm_food). SPAWN (a debug command the Lobster sim
 // doesn't have) is the same jittered placing done by the test at the tick the command would run.
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
@@ -58,6 +57,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -67,6 +67,8 @@ import gen.start
 import lua.lua
 import lua.api
 import gen.reset
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 20261013
 let SPAWN_JITTER = 400  // World.SPAWN_JITTER

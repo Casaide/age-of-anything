@@ -5,7 +5,6 @@
 // They were held to Godot's (start_check, model_check, building_check, effect_words_check) until Godot went; these
 // digests keep what those checks proved.
 //   lobster golden.lobster -- <section>
-import from "../creel/src"
 import game.deps
 import gen.scenario_out
 import gen.effect_words
@@ -14,6 +13,8 @@ import model.future
 import model.steading
 import model.buildings2
 import gen.reset
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let args = command_line_arguments()
 fatal(gl.window("golden", 64, 64, gl.window_init_no_vsync))  // (models load their textures)

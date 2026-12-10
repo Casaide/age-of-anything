@@ -29,10 +29,10 @@
 // - the sapper: parked (D-128), as in GDScript (a check says so, to bring it back with the unit);
 // - the save test's bot plays at the normal level (the hard level isn't ported).
 
-import from "../creel/src"
 import std
 import dictionary
 import gen.json
+import build.globals
 import gen.sha256
 import gen.rng
 import gen.datalib
@@ -76,6 +76,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -88,6 +89,8 @@ import lua.api
 import gen.reset
 import gen.save
 import gen.effect_words
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let HOLD_DRIFT = 300  // milli-tiles a soldier may be moved by a column walking through it
 
@@ -1033,7 +1036,8 @@ def has_word(code:string, w:string) -> bool:  // w in code, not inside a longer 
 
 def test_source_lint():
     var files = 0
-    let names = append(map(filter(scan_folder("lib", true) or []) f: ends_with(f, ".lobster")) f: "lib/" + f, map(filter(scan_folder("hooks", true) or []) f: ends_with(f, ".lobster")) f: "hooks/" + f)
+    // (lib/ wherever it is: Creel's, its addons' and ours, as build/globals finds them for the reset code, #265)
+    let names = append(filter(creel_sim_files()) f: starts_with(f, "lib/"), map(filter(scan_folder("hooks", true) or []) f: ends_with(f, ".lobster")) f: "hooks/" + f)
     let sorted_names = sorted_strs(names)
     for(sorted_names) f:
         files++

@@ -8,7 +8,6 @@
 // A prompt's underscores read as spaces (swamp_frogs), for shell scripts. With shard:<i>/<n> it plays every
 // n-th match and prints them as "@@" lines; `combine <logs>` (shards.sh) makes the tables from them.
 
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -56,6 +55,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -66,6 +66,8 @@ import lua.lua
 import lua.api
 import gen.reset
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 11
 let LIMIT = 20 * 60 * 35  // 35 minutes, then a draw

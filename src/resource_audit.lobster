@@ -7,7 +7,6 @@
 //    that never attack, so the economy runs the whole time through the ages.
 // Run from src:  lobster resource_audit.lobster -- <map_id> [minutes] [radius] [bots,passive,peace]
 
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -55,6 +54,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -65,6 +65,8 @@ import lua.lua
 import lua.api
 import gen.reset
 import testkit.kit
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 let SEED = 7
 let MIN = 1200  // ticks in a minute

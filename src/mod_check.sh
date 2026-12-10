@@ -4,8 +4,9 @@
 #   src/mod_check.sh <mod id>
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
 cd "$(dirname "$0")"
-"$LOBSTER" mod_check.lobster -- "$1" 2>&1 | grep -v warning
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
+"$LOBSTER" $CREEL_IMPORTS mod_check.lobster -- "$1" 2>&1 | grep -v warning
 code=$?
 echo "Its parts' prices, by fights against the panel (calibrate.lobster, D-195; a few minutes):"
-"$LOBSTER" calibrate.lobster -- mod "$1" 2>&1 | grep -v warning
+"$LOBSTER" $CREEL_IMPORTS calibrate.lobster -- mod "$1" 2>&1 | grep -v warning
 exit $code

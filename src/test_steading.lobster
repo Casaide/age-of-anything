@@ -1,4 +1,3 @@
-import from "../creel/src"
 import std
 import vec
 import dictionary
@@ -48,6 +47,7 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import hooks.active
 import hooks.rules
 import gen.setup
@@ -62,6 +62,8 @@ import testkit.kit
 import game.steading_lay
 import game.model_type
 import game.tips
+import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
+import visibility
 
 // The economy mod's first slice (mods/steading, #524): a stocked town of wood, planks and stone, played headless for
 // 15 minutes by a script (no bot, no enemy). Woodcutters and stone cutters gather, a woodcutter's hut, a sawmill and a

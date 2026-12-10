@@ -2,8 +2,9 @@
 # The WW2 mod's two sides are their own soldiers: a GI and a German, with nothing from the base game's kit on the riflemen (#264). Silent.
 #   src/ww2_soldiers_check.sh
 cd "$(dirname "$0")" || exit 1
+CREEL_IMPORTS="$(../tools/creel.sh imports)" || exit 1   # (Creel's folders on Lobster's import path: the installed Creel, #265)
 LOBSTER="${LOBSTER:-$HOME/Dev/lobster/bin/lobster}"
-out="$("$LOBSTER" races.lobster -- mods:ww2 ww2_duel sherman panzer 2>/dev/null | grep '^{')"
+out="$("$LOBSTER" $CREEL_IMPORTS races.lobster -- mods:ww2 ww2_duel sherman panzer 2>/dev/null | grep '^{')"
 bad=0
 say() { echo "ww2 soldiers: $*"; }
 want() { [ "$2" = "$3" ] || { say "$1: $2, wanted $3"; bad=1; }; }
