@@ -2,10 +2,12 @@
 // What the generator reads beyond Creel's data contract (gen/datalib): the part candidates by slot and era, the
 // uniques, the lexicon and its stop words, the cost curves and the creature-kit parts, read from each pack as Creel
 // applies it (pack_reader_add) and cleared when the game's data loads again (lib_reset_add). And the checks of a mod's
-// race data (race_check_pack). Imported right after gen.datalib, with the strategy addon's mod checks (gen/kit_mods:
-// its own files in a mod, Casaide/creel#346), so a program that loads mods but runs no match checks them too.
+// race data (race_check_pack). Imported right after gen.datalib, with the addons' data our packs have too, so a program
+// that loads mods but runs no match or view reads and checks it: the strategy addon's mod checks (gen/kit_mods, its own
+// files in a mod, Casaide/creel#346) and the iso addon's shot looks (gen/shot_looks, shots.json, Casaide/creel#348).
 
 import gen.kit_mods
+import gen.shot_looks
 
 let MOD_BASE_ERAS = [ "bronze", "medieval", "gunpowder" ]
 
