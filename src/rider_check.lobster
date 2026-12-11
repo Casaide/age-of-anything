@@ -238,5 +238,21 @@ for(families.keys) f:
                     let g = gear_of_part(as_str(id))
                     if g != "" and gbool(at(all_gear, g), "foot", false): fail("{f}\'s {line} kit rides with {as_str(id)}, a foot soldier\'s shield ({g})")
 
+// A gun in the hand fires from it, not the body's middle (Casaide/creel#247): a held weapon's muzzle is out in front of
+// the shoulder, past the hand, and turns with the facing; a body holding nothing has none.
+def held_muzzle_check():
+    let hb = vx_body_of("human")
+    let armed = vx_unit_def { "human", "human", float3_0, float3_0, float3_0, [ "spear" ], "", false, float3_0, float3_0, float3_0, nil }
+    let bare = vx_unit_def { "human", "human", float3_0, float3_0, float3_0, [], "", false, float3_0, float3_0, float3_0, nil }
+    let tip, held = vx_held_muzzle(armed, hb)
+    let k = find(hb.pnames) n: n == hb.sh_pt
+    let sh = hb.pat[k] + hb.sh
+    if not held: fail("a spear in the hand has a muzzle")
+    elif tip.y <= sh.y + hb.arm: fail("the held spear\'s muzzle is out in front of the shoulder ({tip.y} against {sh.y})")
+    elif vx_spot_px(hb, tip, 0) == vx_spot_px(hb, tip, 2): fail("and turns with the facing")
+    let _t, none = vx_held_muzzle(bare, hb)
+    if none: fail("a body holding nothing has no muzzle")
+held_muzzle_check()
+
 if not report and fails == 0: print "riders hold"
 if not report: assert fails == 0
