@@ -5,7 +5,6 @@
   "ship": [
     "../data",
     "../assets",
-    "../mods",
     "baked",
     "icons",
     "textures"

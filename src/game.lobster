@@ -637,6 +637,7 @@ import .game.market      // (before the panel, after the school: it draws with t
 import .game.town_build  // (before the panel too)
 import .game.panel
 import .game.tips
+import .game.controls_card
 import .game.topbar
 import .game.order_marks
 import .game.touch          // (here: it plays through the pad, and leaves the panel, top bar and minimap to the mouse)
@@ -1419,6 +1420,9 @@ def make_match() -> bool:
         for(b_id.length) b:
             if b_owner[b] == ME: b_hp[b] = max(1, bm_hp[ME][b_kind[b]] * hurt_pct / 100)
     in_net_match = net_on
+    // (an order waits lockstep's delay only when a peer's orders must come in for its turn; alone or against bots it runs
+    // on the next tick, not 400 to 600 ms later: Creel's order_turns, #298)
+    order_turns = if net_on: 2 else: 0
     lockstep = new_lockstep(link, ME, if net_on and net_seats.length: net_seats elif net_on: map(net_people) k: k else: [ ME ])
     lockstep.more = net_others
     lockstep.relay = hosting
@@ -1505,6 +1509,7 @@ var zoom_seen = 0.0
 var cam_still_t = 0.0
 var menu_saves = false     // ...showing the saved games (Load game)
 var menu_settings = false  // ...showing Settings (game/lobby.lobster)
+var menu_controls = false  // ...showing the controls card (game/controls_card.lobster)
 var quit_game = false
 var told_end = false  // the match's end was shown (the menu opens once)
 
@@ -1590,6 +1595,9 @@ def pause_menu_body():
         if fe_settings_card() == "back": menu_settings = false
         ui_flush()
         return
+    if menu_controls:  // Controls: every key (#287)
+        if controls_card(): menu_controls = false
+        return
     if gl.button("controller_b") == 1: menu_open = false
     // sim_debug.gd's _make_pause_menu: a framed card in your race's look, its crest on top, sized to what's in it: the
     // title, your race and the map, a rule; Resume (the primary), the everyday buttons (Settings among them); then, set apart
@@ -1599,7 +1607,7 @@ def pause_menu_body():
     let from_lobby = args[1] == "lobby"
     let title = if winner >= 0: (if winner == teams[ME]: "Victory!" else: "Defeat") elif net_on: "Menu" else: "Paused"
     let sub = rstr(su_races[ME], "name") + "  ·  " + gstr(su_map, "name", map_name_now) + (if net_on: "  ·  the match goes on" else: "")
-    let everyday = filter([ "Save game", "Load game", "Settings", "Tech tree" ]) l: l != "Load game" or not net_on
+    let everyday = filter([ "Controls", "Save game", "Load game", "Settings", "Tech tree" ]) l: l != "Load game" or not net_on
     let ending = filter([ "Surrender", "Back to the menu", "Quit" ]) l: (l != "Surrender" or (winner < 0 and defeated[ME] == 0)) and (l != "Back to the menu" or from_lobby)
     let bw = 380.0
     let size = float2 { bw + 48.0, 268.0 + 62.0 * float(everyday.length) + 54.0 * float(ending.length) } * k  // (the rows below, top to bottom)
@@ -1638,6 +1646,7 @@ def pause_menu_body():
                 menu_open = false
             elif label == "Load game": menu_saves = true
             elif label == "Settings": menu_settings = true
+            elif label == "Controls": menu_controls = true
             else:
                 menu_open = false
                 open_tree(ME)
@@ -1680,6 +1689,7 @@ def play_match():
     menu_open = false
     menu_saves = false
     menu_settings = false
+    menu_controls = false
     quit_game = false
     told_end = false
     end_watching = false
@@ -1696,10 +1706,16 @@ def play_match():
             if tc0 >= 0 and tc0 < b_id.length: sel_building = b_id[tc0]
             perf_finish_house(clock_s, ME)
         drop_lost_selection()
-        if gl.button("escape") == 1 and placing < 0 and not build_menu and not typing_text and not tree_open and not pad_wheel.length and not arming_attack and not arming_ability: menu_open = not menu_open
+        if gl.button("escape") == 1 and placing < 0 and not build_menu and not typing_text and not tree_open and not pad_wheel.length and not arming_attack and not arming_ability:
+            if menu_controls: menu_controls = false  // (Esc on the controls card: back to the menu)
+            else: menu_open = not menu_open
         if gl.button("controller_start") == 1 and not typing_text and not tree_open: menu_open = not menu_open
+        if not menu_open: menu_controls = false
         if has_s(args, "menu") and frame_no == 2: menu_open = true  // (captures)
-        if has_s(args, "orders") and frame_no == 30:                // (captures: your units sent off, and the Town Center's rally set)
+        if has_s(args, "controls") and frame_no == 2:               // (captures: the controls card)
+            menu_open = true
+            menu_controls = true
+        if has_s(args, "orders") and frame_no == 30:  // (captures: your units sent off, and the Town Center's rally set)
             selected = filter(u_id) id: u_owner[index_of(id)] == ME
             let tc = town_center(ME)
             if tc >= 0 and selected.length:
@@ -1855,7 +1871,7 @@ def play_match():
             print "match over: {if winner >= 0: "team {winner} won" else: "no winner yet"} at {int(clock_s) / 60}:{int(clock_s) % 60}, tick {tick}"
             quit_app = true
             return
-        if shot != "" and clock_s >= shot_at and not selftest and not padtest and not has_s(args, "tillend") and (not tree_arg or (frame_no > 4 and tree_waiting == 0)) and (not has_s(args, "menu") or frame_no > 4):
+        if shot != "" and clock_s >= shot_at and not selftest and not padtest and not has_s(args, "tillend") and (not tree_arg or (frame_no > 4 and tree_waiting == 0)) and (not (has_s(args, "menu") or has_s(args, "controls")) or frame_no > 4):
             gl.screenshot(shot)
             if probe_arg != "": assert write_file(probe_arg, probe_json(), 0, 1)
             print "shot {shot} at {clock_s} s, tick {tick}; sim {sim_step_time * 1000.0 / max(1, sim_steps)} ms a tick; cam {cam} zoom {zoom} ws {gl.window_size()} fb {gl.framebuffer_size()}"

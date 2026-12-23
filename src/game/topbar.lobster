@@ -213,35 +213,62 @@ def draw_topbar(speed:float, paused:bool):
     tb_flush()
 
 // The opening tips against the AI (sim_debug.gd's hints): the match's (game/tips.lobster), one at a time, centred
-// under the bar, each gone once it's done. Not in a network match, a watched one or one loaded from a save. Returns
+// under the bar, each gone once it's done; "Hide tips" at the box's end turns them off for the match. Then the match's
+// goal, in a slim line (#287). Not in a network match, a watched one or one loaded from a save (the goal line is). Returns
 // the room it took.
 var tb_tips = []::Tip
-var tb_hint_step = -1  // the tip showing; -1 not begun, past the last when done or none
-var tb_hint_units = 0  // your units when they began
-var tb_hint_tick = 0   // (a tick lower than the last seen: a new match, the tips again)
+var tb_hint_step = -1        // the tip showing; -1 not begun, past the last when done or none
+var tb_hint_units = 0        // your units when they began
+var tb_hint_tick = 0         // (a tick lower than the last seen: a new match, the tips again)
+var tb_goal = ""             // the match's goal (game/tips.lobster)
+var tb_hint_rect = float4_0  // where the tip or goal is (clicks there aren't the world's)
 
 def tb_hints(y:float) -> float:
     if tick < tb_hint_tick: tb_hint_step = -1
     tb_hint_tick = tick
     if tb_hint_step < 0:
         tb_tips = match_tips(su_rules)
-        tb_hint_step = if in_net_match or watch or tick > 20: tb_tips.length else: 0
+        tb_hint_step = if in_net_match or watch or tick > 20 or has_s(args, "notips"): tb_tips.length else: 0  // (notips: captures of the goal)
         tb_hint_units = (filter(u_owner) o: o == ME).length
-    if tb_hint_step >= tb_tips.length or winner >= 0: return 0.0
-    if tip_done(tb_tips[tb_hint_step], ME, tb_hint_units):
+        let modes = at(lib_data("modes.json"), "modes")
+        let mode = gstr(su_rules, "mode", "standard")
+        tb_goal = match_goal(su_rules, if has(modes, mode): at(modes, mode) else: at(modes, "standard"), ME)
+    tb_hint_rect = float4_0
+    if winner >= 0 or watch: return 0.0
+    if tb_hint_step < tb_tips.length and tip_done(tb_tips[tb_hint_step], ME, tb_hint_units):
         tb_hint_step++
         play_sound("ui_tip", -6.0)
-    if tb_hint_step >= tb_tips.length: return 0.0
     let s = hud_s()
+    let wx = float(gl.window_size().x)
+    if tb_hint_step >= tb_tips.length:  // the goal, plain under the bar
+        if tb_goal == "": return 0.0
+        let fs = int(15.0 * s)
+        let line = "Goal:  " + tb_goal + (if pad_on: "    Start: menu and controls" else: "    Esc: menu and controls")
+        let cw = tb_text_w(line, fs, 0) + 24.0 * s
+        let ch = 30.0 * s
+        let at = float2 { (wx - cw) / 2.0, y }
+        ui_fill(at, float2 { cw, ch }, float4 { 0.0, 0.0, 0.0, 0.45 })
+        tb_text(at + float2 { 12.0 * s, (ch - float(fs)) / 2.0 - 2.0 * s }, line, fs, float4 { 0.94, 0.89, 0.78, 0.9 }, 0)
+        tb_hint_rect = float4 { at.x, at.y, cw, ch }
+        return ch + 8.0 * s
     let tip = tb_tips[tb_hint_step]
     let line = "{tip.label} {tb_hint_step + 1} of {tb_tips.length}:  " + (if pad_on: tip.pad else: tip.text)
     let fs = int(18.0 * s)
-    let cw = tb_text_w(line, fs, 0) + 28.0 * s
+    let hide = "Hide tips"
+    let hfs = int(14.0 * s)
+    let hw = if pad_on: 0.0 else: tb_text_w(hide, hfs, 1) + 20.0 * s
+    let cw = tb_text_w(line, fs, 0) + 28.0 * s + hw
     let ch = 40.0 * s
-    let at = float2 { (float(gl.window_size().x) - cw) / 2.0, y }
+    let at = float2 { (wx - cw) / 2.0, y }
     hud_box(at, float2 { cw, ch }, 3.0, ui_look.face * float4 { 1.08, 1.08, 1.08, 1.0 }, false, 4.0)
     ui_outline(at + float2_1 * 3.0 * s, float2 { cw, ch } - float2_1 * 6.0 * s, max(1.0, s), float4 { ui_look.accent.x, ui_look.accent.y, ui_look.accent.z, 0.6 })
     tb_text(at + float2 { 14.0 * s, (ch - float(fs)) / 2.0 - 2.0 * s }, line, fs, float4 { 0.96, 0.92, 0.82, 1.0 }, 0)
+    if hw > 0.0:  // (the tips off for this match: the goal line takes their place)
+        let hat = float2 { at.x + cw - hw - 4.0 * s, at.y + 6.0 * s }
+        let hsz = float2 { hw - 4.0 * s, ch - 12.0 * s }
+        if hud_button(hat, hsz, false, true): tb_hint_step = tb_tips.length
+        tb_text(hat + float2 { 8.0 * s, (hsz.y - float(hfs)) / 2.0 - 2.0 * s }, hide, hfs, float4 { 0.94, 0.89, 0.78, 0.85 }, 1)
+    tb_hint_rect = float4 { at.x, at.y, cw, ch }
     return ch + 8.0 * s
 
 // The Wonder countdowns, centred under the bar, the same for every player: one line per standing finished
@@ -259,7 +286,8 @@ def draw_wonder_clock(top:float):
         let col = float4 { tc.x + (1.0 - tc.x) * 0.25, tc.y + (1.0 - tc.y) * 0.25, tc.z + (1.0 - tc.z) * 0.25, 1.0 }
         tb_texts.push(TbText { float2 { (float(gl.window_size().x) - tb_text_w(line, fs, 1)) / 2.0, top + float(k) * float(fs) * 1.3 }, line, fs, col, 1, true })
 
-def in_topbar(m:float2) -> bool: return m.x >= tb_rect.x and m.y >= tb_rect.y and m.x <= tb_rect.x + tb_rect.z and m.y <= tb_rect.y + tb_rect.w
+def tb_in_rect(m:float2, r:float4) -> bool: return m.x >= r.x and m.y >= r.y and m.x <= r.x + r.z and m.y <= r.y + r.w
+def in_topbar(m:float2) -> bool: return tb_in_rect(m, tb_rect) or tb_in_rect(m, tb_hint_rect)
 
 // The space under the bar (the control groups' row goes there).
 def topbar_bottom() -> float: return tb_rect.y + tb_rect.w

@@ -271,19 +271,30 @@ Look at every picture close up (3x) and at game size (1x) before showing anyone:
 A mod with its own voxel bodies should pass `lobster voxel_check.lobster` and `lobster voxel_proto.lobster -- - check`
 with the mod on. A private mod's pictures stay in its own folder (`mods_private/<id>/renders/`), never in `archive/`.
 
-## 5b. On the Mods page
+## 5b. Choosing it in the battle setup
 
-The title's **Mods** page lists every mod in `mods/` and `mods_private/` as a card, with its `name` and its `tagline` (one
-plain sentence for players; the `description` is shown when there's none). A mod whose manifest has `launch` is a game of
-its own: its card has **Play**, which loads it (and the mods it `depends` on) without a restart, takes the `launch`
-options as if typed after `./play.sh lobby`, and opens the battle setup with its map, rules and races. A mod without
-`launch` is an add-on: **Switch on** keeps it on for every battle until it's switched off. **Base game** on the title or
-the page turns every mod off.
+The battle setup has a **Mod** row under the mode. **Change** opens a list of the player's own mods (those in
+`mods_private/`; the repo's `mods/` never shows there) with **None** at the top. Each row shows the mod's `name` and its
+`tagline`; the one under the mouse or the pad's focus is shown beside the list with its `pictures`, its version and
+`authors`, and its `description`. Picking one loads it (and the mods it `depends` on) without a restart. A mod with
+`launch` also takes those options as if typed after `./play.sh lobby` (its map, rules and races); None puts the game back
+as it is.
 
 ```json
-"tagline": "Build a town where every log, plank and stone is carried by hand, one load at a time.",
-"launch": ["rules:steading", "map:steading_vale", "races:villagers|villagers"]
+"name": "Jolly Hats",
+"tagline": "One plain sentence for the list.",
+"description": "A few sentences for the card beside it.",
+"pictures": ["pictures/field.png", "pictures/town.png"],
+"launch": ["rules:jolly"]
 ```
+
+`pictures` are PNGs inside the mod's folder (up to 3 are shown, one after another; 16:9 fits best). A single `picture`
+works too.
+
+**Playing it with friends.** When you host, everyone plays with your mod. A player who joins without it sees **Get
+\<name\> from the host**, is asked before anything is written, and the host sends it over the game's own connection: only
+the mod's data, Lua, pictures and text (json, lua, png, vox, txt, md), at most 32 MB, written only inside their mods
+folder. It switches on for them by itself, and the host's **Start Battle** waits until everyone has it.
 
 ## 6. Pack
 
