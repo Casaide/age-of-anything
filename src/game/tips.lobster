@@ -1,22 +1,31 @@
-// The opening tips (#92): a match's rules may give their own ("tips": [{ "text", "pad", "done", "label" }]), else the
-// classic three. Each is done when its "done" holds for the player: "trained" (more units than when they began),
-// "gathering" (one of them gathers), "housing" (a housing building that isn't the hub, or four minutes gone),
-// "laid:<building id>" (one laid, built or not), "made:<resource>:<n>" (n of it gathered or made in all, #104) or
-// "people:<n>" (n people). "label" is what the bar calls it ("Tip" unless given: a town's goals say "Goal").
+// The opening tips (#92), a short guided first match against the AI (#287): a match's rules may give their own ("tips":
+// [{ "text", "pad", "done", "label" }]), else a standard match has data/tips.json's "guide". Each is done when its "done" holds for the player:
+// "trained" (more units than when they began), "gathering" (one of them gathers), "housing" (a housing building that isn't
+// the hub, or four minutes gone), "laid:<building id>" (one laid, built or not), "made:<resource>:<n>" (n of it gathered or
+// made in all, #104), "people:<n>" (n people), "soldiers:<n>" (n units that fight), "age:<n>" (that age reached) or
+// "fighting" (a unit of theirs fighting another side's). "label" is what the bar calls it ("Tip" unless given: a town's
+// goals say "Goal").
 class Tip:
     text:string
     pad:string
     done:string
     label:string
 
-let CLASSIC_TIPS = [ Tip { "Click your Town Center, then press Q (or its button) to train a worker.", "D-pad up: your Town Center. Tap A on it for its commands, point at the worker, A to train.", "trained", "Tip" },
-                     Tip { "Select a worker and right-click a bush, reeds or stone to gather.", "D-pad down: an idle worker. Aim at a bush, reeds or stone and press X to gather.", "gathering", "Tip" },
-                     Tip { "Build a House (select a worker, press H) before your population fills up: every unit needs room.", "Build a House (tap A on a selected worker, Build: Civilian, House, A to place) before your population fills up.", "housing", "Tip" } ]
+def tips_of(list:[JV]) -> [Tip]:
+    return map(list) t: Tip { gstr(t, "text", ""), gstr(t, "pad", gstr(t, "text", "")), gstr(t, "done", ""), gstr(t, "label", "Tip") }
 
 def match_tips(rules:JV) -> [Tip]:
     let own = glist(rules, "tips")
-    if not own.length: return CLASSIC_TIPS
-    return map(own) t: Tip { gstr(t, "text", ""), gstr(t, "pad", gstr(t, "text", "")), gstr(t, "done", ""), gstr(t, "label", "Tip") }
+    if own.length: return tips_of(own)
+    if gstr(rules, "mode", "standard") != "standard": return []  // (a mode's start skips the guide's steps: its goal says it)
+    return tips_of(glist(lib_data("tips.json"), "guide"))
+
+// The match's goal, said under the bar once the tips are done (#287): the rules' "goal" (an empty one says none), else the
+// mode's (data/modes.json: "goal", and "goal_attack" for the sides that don't hold the town in a defend/attack mode).
+def match_goal(rules:JV, mode:JV, p:int) -> string:
+    if has(rules, "goal"): return gstr(rules, "goal", "")
+    if has(mode, "goal_attack") and teams[p] != teams[0]: return gstr(mode, "goal_attack", "")
+    return gstr(mode, "goal", "")
 
 // The text after a "done"'s kind ("made:", "people:"), if it starts with that kind; "" if it doesn't.
 def done_arg(done:string, kind:string) -> string:
@@ -41,6 +50,21 @@ def tip_done(t:Tip, p:int, units0:int) -> bool:
         let n, ok = string_to_int(parts[1])
         assert ok
         return gathered[r][p] + produced[r][p] >= n
+    let soldiers = done_arg(t.done, "soldiers:")
+    if soldiers != "":
+        let n, ok = string_to_int(soldiers)
+        assert ok
+        return (filter(u_owner.length) i: u_owner[i] == p and t_worker[u_kind[i]] == 0 and t_animal[u_kind[i]] == 0).length >= n
+    let age = done_arg(t.done, "age:")
+    if age != "":
+        let n, ok = string_to_int(age)
+        assert ok
+        return ages[p] >= n
+    if t.done == "fighting":
+        for(u_owner.length) i:
+            let j = if u_owner[i] == p and u_foe[i] != 0: index_of(u_foe[i]) else: -1
+            if j >= 0 and u_owner[j] != gaia and teams[u_owner[j]] != teams[p]: return true
+        return false
     let people = done_arg(t.done, "people:")
     if people != "":
         let n, ok = string_to_int(people)

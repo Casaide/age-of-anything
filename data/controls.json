@@ -1,0 +1,63 @@
+{
+  "_doc": "The controls card (#287): the pause menu's Controls, and the loading screen's row (each row marked \"short\"). keys: the keyboard and mouse, pad: a controller, each a list of groups { name, rows: [[keys, what it does], ...] }. Only keys the game really has: game.lobster, game/topbar, game/pad and Creel's iso controls read them.",
+  "keys": [
+    { "name": "Select", "rows": [
+      [ "Left-click", "select a unit or building", "short" ],
+      [ "Drag", "select every unit in the box" ],
+      [ "Double-click", "every unit of that kind on screen" ],
+      [ "Shift + click", "add to the selection, or take out" ],
+      [ ".", "the next idle worker" ]
+    ] },
+    { "name": "Orders", "rows": [
+      [ "Right-click", "move, gather, attack or help build", "short" ],
+      [ "Shift + right-click", "queue the order after the last" ],
+      [ "R, then click", "attack-move: fight everything on the way", "short" ],
+      [ "X", "stop" ]
+    ] },
+    { "name": "Build and train", "rows": [
+      [ "B, then a number", "build (a worker selected)", "short" ],
+      [ "1 to 9", "train (a building selected); Shift: five" ],
+      [ "Q, E, R, T, Y", "research (a building selected)" ],
+      [ "U", "age up (the Town Center selected)" ],
+      [ "Delete", "take down your building" ]
+    ] },
+    { "name": "Groups", "rows": [
+      [ "Ctrl + 1 to 9", "keep the selection as a group", "short" ],
+      [ "1 to 9", "pick the group; twice to look at it" ]
+    ] },
+    { "name": "Camera and match", "rows": [
+      [ "W A S D, arrows", "move the camera" ],
+      [ "Mouse wheel", "zoom" ],
+      [ "F1", "your tech tree", "short" ],
+      [ "Space", "pause (against the AI)", "short" ],
+      [ "+ and -", "game speed (against the AI)" ],
+      [ "F5, F9", "quick save, quick load" ],
+      [ "M", "sound on or off" ],
+      [ "Cmd + Enter", "fullscreen or a window" ],
+      [ "Esc", "menu", "short" ]
+    ] }
+  ],
+  "pad": [
+    { "name": "Select", "rows": [
+      [ "Left stick", "move the camera (the reticle rides along)" ],
+      [ "Right stick", "nudge the reticle" ],
+      [ "A", "select; held, a circle that sweeps up units" ],
+      [ "A on the selection", "its wheel: train, research, build" ],
+      [ "LB + A", "add to the selection" ],
+      [ "RB", "your soldiers on screen" ]
+    ] },
+    { "name": "Orders", "rows": [
+      [ "X", "move, gather, attack or help build" ],
+      [ "Y, then A", "attack-move" ],
+      [ "LB held", "queue X and Y orders" ],
+      [ "B", "back out" ]
+    ] },
+    { "name": "Camera and match", "rows": [
+      [ "LT, RT", "zoom" ],
+      [ "D-pad down", "an idle worker" ],
+      [ "D-pad up", "your Town Center" ],
+      [ "D-pad left, right", "group 1, 2 (held: keep it)" ],
+      [ "Start", "menu" ]
+    ] }
+  ]
+}
