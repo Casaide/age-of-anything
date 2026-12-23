@@ -236,6 +236,20 @@ Look at every picture close up (3x) and at game size (1x) before showing anyone:
 A mod with its own voxel bodies should pass `lobster voxel_check.lobster` and `lobster voxel_proto.lobster -- - check`
 with the mod on. A private mod's pictures stay in its own folder (`mods_private/<id>/renders/`), never in `archive/`.
 
+## 5b. On the Mods page
+
+The title's **Mods** page lists every mod in `mods/` and `mods_private/` as a card, with its `name` and its `tagline` (one
+plain sentence for players; the `description` is shown when there's none). A mod whose manifest has `launch` is a game of
+its own: its card has **Play**, which loads it (and the mods it `depends` on) without a restart, takes the `launch`
+options as if typed after `./play.sh lobby`, and opens the battle setup with its map, rules and races. A mod without
+`launch` is an add-on: **Switch on** keeps it on for every battle until it's switched off. **Base game** on the title or
+the page turns every mod off.
+
+```json
+"tagline": "Build a town where every log, plank and stone is carried by hand, one load at a time.",
+"launch": ["rules:steading", "map:steading_vale", "races:villagers|villagers"]
+```
+
 ## 6. Pack
 
 ```sh

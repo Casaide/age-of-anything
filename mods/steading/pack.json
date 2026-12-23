@@ -1,6 +1,7 @@
 {
  "id": "steading",
  "name": "Steading (working name)",
+ "tagline": "Build a town where every log, plank and stone is carried by hand, one load at a time.",
  "version": "0.1.0",
  "authors": ["Claude (for Dominic)"],
  "description": "A town builder on Creel's stocked economy: goods are real things in real buildings. Woodcutters' huts, a sawmill that turns logs into planks, a quarry, and workers who carry goods one at a time from where they lie to where they're asked for. New buildings are paid for by carrying their planks and stone to the site. The first slice of the economy mod (#523, #524); the name is still open. Play it with mods:steading rules:steading.",
@@ -10,5 +11,6 @@
  "replaces": ["body.human"],
  "eras": [],
  "data": "data",
- "check": {"rules": "steading", "prompts": ["serfs"]}
+ "check": {"rules": "steading", "prompts": ["serfs"]},
+ "launch": ["rules:steading", "map:steading_vale", "races:villagers|villagers"]
 }

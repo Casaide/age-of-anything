@@ -1,6 +1,7 @@
 {
  "id": "look_example",
  "name": "A building's own look (example)",
+ "tagline": "Houses become white prefab modules with a stack of supply crates. An example for modders.",
  "version": "0.1.0",
  "authors": [
   "Claude (for Dominic)"

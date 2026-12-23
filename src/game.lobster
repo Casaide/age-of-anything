@@ -167,84 +167,85 @@ var atmo_arg = ""  // atmosphere:<mood>: the match in that mood (data/atmosphere
 for(copy(args)) a:
     if starts_with(a, "mods:"):
         for(mods_launch_args(tokenize(a.substring(5, a.length - 5), ",", ""))) option: args.push(option)
-for(args) a, k:
-    if k >= 2:
-        if a == "watch": watch = true
-        if a == "touch":
-            touch_play = true
-            ui_touch = true
-        let key, val = split_string(a, ":")
-        if key == "shot": shot = val
-        if key == "probe": probe_arg = val
-        if key == "fsat": window_toggles = map(tokenize(val, ",", " ")) t: string_to_float(t)
-        if key == "fsreport": window_report = val
-        if key == "at": shot_at = string_to_float(val)
-        if key == "record": rec_dir = val
-        if key == "typein": rec_type = tokenize(val, "|", " ")
-        if key == "from": rec_from = string_to_float(val)
-        if key == "for": rec_for = string_to_float(val)
-        if key == "fps": rec_fps = string_to_float(val)
-        if key == "push": rec_push = string_to_float(val)
-        if key == "pan":
-            let px, py = split_string(val, ",")
-            rec_pan = float2 { string_to_float(px), string_to_float(py) }
-        if key == "window":
-            let wx, wy = split_string(val, ",")
-            window_arg = int2 { string_to_int(wx), string_to_int(wy) }
-        if a == "clean": rec_clean = true
-        if key == "perf": perf_for = string_to_float(val)  // (game/perf.lobster: the drawing's cost in the window)
-        if key == "zoom": zoom_arg = string_to_float(val)
-        if key == "density": density_arg = string_to_float(val)
-        if a == "reveal": reveal = true
-        if a == "perflive": perf_live = true
-        if a == "oldtext": text_off = true  // (measuring: text drawn as before game/text_cache.lobster)
-        if key == "speed": start_speed = string_to_float(val)
-        if a == "selftest": selftest = true
-        if a == "airtest": airtest = true
-        if a == "follow": follow = true
-        if a == "pickhub": pick_hub = true
-        if key == "races": races_arg = val
-        if key == "pick": pick_arg = val
-        if key == "trade": trade_arg = string_to_int(val)
-        if key == "map": map_arg = val
-        if key == "mode": mode_arg = val
-        if key == "reroll": lobby_rerolls = map(tokenize(val, "|", " ")) r: string_to_int(r)
-        if key == "rules": rules_arg = val
-        if key == "meshes": mesh_dir = val
-        if a == "rebake": rebake_art = true
-        if key == "mods": mods_arg = val
-        if key == "atmosphere": atmo_arg = val
-        if key == "reload": reload_at = string_to_float(val)
-        if a == "host": hosting = true
-        if key == "host":  // host:<n>: n people (more than two: a 2v2 on the four-player map)
-            hosting = true
-            net_people = max(2, string_to_int(val))
-        if a == "padtest": padtest = true
-        if a == "skirmish": skirmish = true
-        if a == "tree": tree_arg = true
-        if key == "treehover":
-            tree_arg = true
-            tree_hover_arg = val
-        if a == "lab": lab_arg = true
-        if key == "page": page_arg = val
-        if key == "loadsave": loadsave_arg = val
-        if key == "hurt": hurt_pct = string_to_int(val)
-        if key == "raze": raze_at = string_to_float(val)
-        if key == "army": army_n = string_to_int(val)
-        if key == "place": place_arg = val
-        if key == "join": join_ip = val
-        if key == "dht": swarm_setup.extra = "--bootstrap " + val  // dht:<host:port>: online play on a local test DHT (Creel's sidecar/test/testnet.js)
-        if key == "swap":
-            let sp, sa = split_string(val, "@")
-            swap_arg = sp
-            swap_at = string_to_float(sa)
-        if key == "hover":  // (captures: the mouse held there, in pixels, for a hover card)
-            let hx, hy = split_string(val, ",")
-            fake_mouse = float2 { string_to_float(hx), string_to_float(hy) }
-        if key == "look":
-            let lx, ly = split_string(val, ",")
-            look_x = string_to_int(lx)
-            look_y = string_to_int(ly)
+// An option, as typed after the program (and as a mod's `launch` gives it: the Mods page takes those mid-game, #288).
+def take_option(a:string):
+    if a == "watch": watch = true
+    if a == "touch":
+        touch_play = true
+        ui_touch = true
+    let key, val = split_string(a, ":")
+    if key == "shot": shot = val
+    if key == "probe": probe_arg = val
+    if key == "fsat": window_toggles = map(tokenize(val, ",", " ")) t: string_to_float(t)
+    if key == "fsreport": window_report = val
+    if key == "at": shot_at = string_to_float(val)
+    if key == "record": rec_dir = val
+    if key == "typein": rec_type = tokenize(val, "|", " ")
+    if key == "from": rec_from = string_to_float(val)
+    if key == "for": rec_for = string_to_float(val)
+    if key == "fps": rec_fps = string_to_float(val)
+    if key == "push": rec_push = string_to_float(val)
+    if key == "pan":
+        let px, py = split_string(val, ",")
+        rec_pan = float2 { string_to_float(px), string_to_float(py) }
+    if key == "window":
+        let wx, wy = split_string(val, ",")
+        window_arg = int2 { string_to_int(wx), string_to_int(wy) }
+    if a == "clean": rec_clean = true
+    if key == "perf": perf_for = string_to_float(val)  // (game/perf.lobster: the drawing's cost in the window)
+    if key == "zoom": zoom_arg = string_to_float(val)
+    if key == "density": density_arg = string_to_float(val)
+    if a == "reveal": reveal = true
+    if a == "perflive": perf_live = true
+    if a == "oldtext": text_off = true  // (measuring: text drawn as before game/text_cache.lobster)
+    if key == "speed": start_speed = string_to_float(val)
+    if a == "selftest": selftest = true
+    if a == "airtest": airtest = true
+    if a == "follow": follow = true
+    if a == "pickhub": pick_hub = true
+    if key == "races": races_arg = val
+    if key == "pick": pick_arg = val
+    if key == "trade": trade_arg = string_to_int(val)
+    if key == "map": map_arg = val
+    if key == "mode": mode_arg = val
+    if key == "reroll": lobby_rerolls = map(tokenize(val, "|", " ")) r: string_to_int(r)
+    if key == "rules": rules_arg = val
+    if key == "meshes": mesh_dir = val
+    if a == "rebake": rebake_art = true
+    if key == "mods": mods_arg = val
+    if key == "atmosphere": atmo_arg = val
+    if key == "reload": reload_at = string_to_float(val)
+    if a == "host": hosting = true
+    if key == "host":  // host:<n>: n people (more than two: a 2v2 on the four-player map)
+        hosting = true
+        net_people = max(2, string_to_int(val))
+    if a == "padtest": padtest = true
+    if a == "skirmish": skirmish = true
+    if a == "tree": tree_arg = true
+    if key == "treehover":
+        tree_arg = true
+        tree_hover_arg = val
+    if a == "lab": lab_arg = true
+    if key == "page": page_arg = val
+    if key == "loadsave": loadsave_arg = val
+    if key == "hurt": hurt_pct = string_to_int(val)
+    if key == "raze": raze_at = string_to_float(val)
+    if key == "army": army_n = string_to_int(val)
+    if key == "place": place_arg = val
+    if key == "join": join_ip = val
+    if key == "dht": swarm_setup.extra = "--bootstrap " + val  // dht:<host:port>: online play on a local test DHT (Creel's sidecar/test/testnet.js)
+    if key == "swap":
+        let sp, sa = split_string(val, "@")
+        swap_arg = sp
+        swap_at = string_to_float(sa)
+    if key == "hover":  // (captures: the mouse held there, in pixels, for a hover card)
+        let hx, hy = split_string(val, ",")
+        fake_mouse = float2 { string_to_float(hx), string_to_float(hy) }
+    if key == "look":
+        let lx, ly = split_string(val, ",")
+        look_x = string_to_int(lx)
+        look_y = string_to_int(ly)
+for(args) a, k: if k >= 2: take_option(a)
 
 // Tests and captures are silent (Dominic: no sound from testing); `mute` silences a game too.
 if has_s(args, "mute") or shot != "" or rec_dir != "" or selftest or airtest or padtest or has_s(args, "labtest") or reload_at >= 0.0 or perf_for > 0.0:
@@ -339,13 +340,16 @@ var lobby_levels = []::string   // each side's AI level ("" for a person)
 var lobby_save = ""             // a saved game the lobby hosts (#174): the match is the save
 var front_shown = false         // the lobby's pages were up (the match loader shows their armies)
 
-// The maps a match can be on (data/maps).
+// The maps a match can be on (data/maps, and the maps of the mods in use: #288).
 def map_ids() -> [string]:
     let names = scan_folder("../data/maps", false)
     let out = []::string
     if names:
         for(names) n:
             if ends_with(n, ".json"): out.push(substring(n, 0, n.length - 5))
+    for(pack_mods()) p:
+        for(p.data.keys) f:
+            if starts_with(f, "maps/") and ends_with(f, ".json"): push_new(out, substring(f, 5, f.length - 10))
     return sorted_strs(out)
 
 import .game.mood
@@ -940,6 +944,8 @@ def note(s:string):
     write_file("/tmp/aoa_lobster_trail.txt", trail, 0, 1)
 
 note("start")
+// (the cache's folder: play.sh's bake_cache.sh makes it here, but a build's app starts the game itself, #289)
+launch_subprocess([ "/bin/mkdir", "-p", bake_cache_dir ])
 // (a capture runs without vsync: with the display asleep or the screen locked, vsync never lets a frame through;
 // novsync: the same for a measure, the frame cap still pacing it)
 let no_vsync = shot != "" or rec_dir != "" or selftest or padtest or has_s(args, "novsync")
