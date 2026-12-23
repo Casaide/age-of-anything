@@ -1419,6 +1419,9 @@ def make_match() -> bool:
         for(b_id.length) b:
             if b_owner[b] == ME: b_hp[b] = max(1, bm_hp[ME][b_kind[b]] * hurt_pct / 100)
     in_net_match = net_on
+    // (an order waits lockstep's delay only when a peer's orders must come in for its turn; alone or against bots it runs
+    // on the next tick, not 400 to 600 ms later: Creel's order_turns, #298)
+    order_turns = if net_on: 2 else: 0
     lockstep = new_lockstep(link, ME, if net_on and net_seats.length: net_seats elif net_on: map(net_people) k: k else: [ ME ])
     lockstep.more = net_others
     lockstep.relay = hosting
