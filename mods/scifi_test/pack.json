@@ -1,6 +1,7 @@
 {
  "id": "scifi_test",
  "name": "Future soldiers (test)",
+ "tagline": "Armoured future soldiers with pulse rifles. Type \"future soldiers\" or \"space marines\" for your army.",
  "version": "0.1.0",
  "authors": [
   "Claude (for Dominic)"

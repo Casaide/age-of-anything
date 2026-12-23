@@ -1,6 +1,7 @@
 {
  "id": "vox_example",
  "name": "The haidut (a .vox unit)",
+ "tagline": "18th-century Bulgarian haiduts drawn in MagicaVoxel. Type \"haiduts\" for your army.",
  "version": "0.1.0",
  "authors": [
   "Claude (for Dominic)"

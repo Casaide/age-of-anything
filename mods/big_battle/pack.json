@@ -1,6 +1,7 @@
 {
  "id": "big_battle",
  "name": "Big battle",
+ "tagline": "Two thousand soldiers in formation march on each other across an open field. Sit back and watch.",
  "version": "0.1.0",
  "authors": ["Claude (for Dominic)"],
  "description": "2,000 units in formation on an open field, framed by a river, groves and a ruin: two armies march on each other, zoomed out, nothing hidden.",

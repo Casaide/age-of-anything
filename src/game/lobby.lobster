@@ -17,9 +17,9 @@ let FE_SIZE = 0.76                                  // the share of filling the 
 let FE_UNIT_INCHES = 0.6                            // the setup page's stage: a unit for each this much of its width on the screen
 let FE_GRASS = float4 { 0.306, 0.431, 0.165, 1.0 }  // #4e6e2a
 let FE_LEVELS = [ "Easy", "Normal", "Hard" ]
-let TREECHECK_MS = 1000                                        // treecheck: the longest a frame of the lobby's tech tree may take while its pictures are made (#430)
-let FRAMECHECK_MS = 50                                         // framecheck: the longest the title page may spend on a frame while its armies bake (#494)
-let FE_NOT_MAPS = [ "choke_test", "river_test", "hill_test" ]  // test maps (the debug view lists them)
+let TREECHECK_MS = 1000                                                     // treecheck: the longest a frame of the lobby's tech tree may take while its pictures are made (#430)
+let FRAMECHECK_MS = 50                                                      // framecheck: the longest the title page may spend on a frame while its armies bake (#494)
+let FE_NOT_MAPS = [ "choke_test", "river_test", "hill_test", "flat_test" ]  // test maps (the debug view lists them)
 let FE_STAGE_ROLES = [ "spear", "infantry", "archer", "large", "skirmisher", "worker", "catapult", "healer" ]
 let FE_BAKE_AFTER = 0.6                             // seconds of no typing before a side's army is made again
 let FE_RULES = [ "default", "bronze", "anything" ]  // the Race Lab's rules
@@ -46,7 +46,7 @@ class FeTrait:
 let FE_TRAITS = [ FeTrait { "Bonuses", "bonus" }, FeTrait { "Own research", "own research" }, FeTrait { "Lacks", "lack" }, FeTrait { "Heroes", "hero" }, FeTrait { "Notes", "note" } ]
 
 var fe_sides = []::FeSide
-var fe_page = "title"  // title, setup, lab, saves, net, settings
+var fe_page = "title"  // title, setup, lab, saves, net, settings, mods
 var fe_back = "title"  // where the saves and network pages go back to
 var fe_k = 1.0         // screen px per design px
 var fe_w = 1600.0      // the window's width in design px
@@ -425,7 +425,7 @@ def fe_team_of(i:int, n:int) -> int:
 
 def fe_set_map(k:int):
     fe_map_k = (k + fe_maps.length) % fe_maps.length
-    fe_map_json = load_json(lib_root + "/maps/" + fe_maps[fe_map_k] + ".json")
+    fe_map_json = load_json(data_path("maps/" + fe_maps[fe_map_k] + ".json"))  // (a mod's map from its folder, #288)
     lobby_map = fe_maps[fe_map_k]
     let n = glist(fe_map_json, "starts").length
     if n != fe_sides.length: fe_build_sides(n)
@@ -502,6 +502,8 @@ def fe_stage_pick(units:[JV], room:int) -> [JV]:
                 if not found and gstr(at(u, "recipe"), "role", "") == role:
                     out.push(u)
                     found = true
+    for(units) u:  // (a mod's roster with other roles: its other lines fill the stage, #288)
+        if out.length < 3 and (find(out) o: o == u) < 0: out.push(u)
     return out
 
 // A side's stage army once its race has settled (no typing for a moment): its voxel looks asked for as they're drawn.
@@ -741,74 +743,214 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
 // ---- the pages
 
 // The title screen: the crest, the name, the menu on a plaque, both armies on the hill below.
-def fe_title_page(dt:float) -> string:
+// ---- the title (#288): the world behind, the armies large on the right, the name and the menu down the left
+
+// The ground across the whole window, the two armies facing each other right of the middle, a shade down the left for
+// the words and the corners darkened. Returns whether both armies stand (none still baking).
+def fe_title_scene(shade:float) -> bool:
     let ws = float(gl.window_size())
-    let lk = ui_look_of("")
-    ui_use(lk)
-    // the hill along the bottom: turf rising out of the dark, melting into the table at its top and its ends
-    let hill_h = 270.0 * fe_k
-    let hill_at = float2 { 0.0, ws.y - hill_h }
-    let grass = FE_GRASS * float4 { 0.75, 0.75, 0.75, 1.0 }
-    def smooth(a:float, b:float, t:float) -> float:
-        let q = clamp((t - a) / (b - a), 0.0, 1.0)
-        return q * q * (3.0 - 2.0 * q)
-    let pts = []::float2
-    let cols = []::float4
-    let idx = []::int
-    let nx = 24
-    let ny = 8
-    for(ny + 1) j:
-        for(nx + 1) i:
-            let u = float(i) / float(nx)
-            let v = float(j) / float(ny)
-            pts.push(hill_at + float2 { ws.x * u, hill_h * v })
-            let shade = if v < 0.55: 0.35 * (1.0 - v / 0.55) else: 0.5 * (v - 0.55) / 0.45
-            let a = smooth(0.0, 0.3, v) * smooth(0.0, 0.24, u) * (1.0 - smooth(0.76, 1.0, u))
-            cols.push(float4 { grass.x * (1.0 - shade), grass.y * (1.0 - shade), grass.z * (1.0 - shade), a })
-    for(ny) j:
-        for(nx) i:
-            let a = j * (nx + 1) + i
-            for([ a, a + nx + 2, a + 1, a, a + nx + 1, a + nx + 2 ]) q: idx.push(q)
-    ui_paint_poly(pts, cols, idx, ui_material("felt"))
-    ui_text_c(ws.x / 2.0, ws.y - 26.0 * fe_k, build_label_now(net_version()), fz(15.0), lk.dim, 0, 0.0)  // which build this is (#500)
-    let zm = 3.0 * fe_k
-    let cw = ws.x / zm
+    let zm = 3.4 * fe_k
+    fe_turf(float2_0, ws, zm / 1.5, 0)
+    ui_radial(float2_0, ws, float2 { 0.72, 0.6 }, float2 { 0.75, 0.85 }, float4 { 0.0, 0.0, 0.0, 0.0 }, float4 { 0.0, 0.0, 0.0, 0.72 })
     for(min(2, fe_sides.length)) i:
         let s = fe_sides[i]
         if s.picks.length and s.views_gen == s.gen:
             let n = s.picks.length
-            let vs = map(n) k: s.picks[n - 1 - k]  // the big ones at the front
-            let spots = map(n) k: float2 { (if i == 0: cw * (0.42 - 0.055 * float(k)) else: cw * (0.58 + 0.055 * float(k))) * zm, hill_at.y + hill_h * (if k % 2 == 0: 0.7 else: 0.86) }
+            let vs = map(n) k: s.picks[n - 1 - k]  // (the big ones at the front, nearest the foe)
+            let spots = map(n) k:
+                let col = float(k / 2)
+                let row = float(k % 2)
+                let x = if i == 0: 0.63 - 0.066 * col - 0.033 * row else: 0.8 + 0.066 * col + 0.033 * row
+                float2 { ws.x * x, ws.y * (0.56 + 0.15 * row + 0.02 * col) }
             fe_draw_units(vs, spots, zm / 1.5, i, 1.0, i == 1)
+    ui_shade(float2_0, float2 { ws.x * 0.66, ws.y }, 16, 1) u, v: float4 { 0.03, 0.02, 0.01, shade * pow(1.0 - u, 1.6) }
     def standing(s:FeSide) -> bool: return s.views_gen == s.gen and (find(s.picks) u: vx_engine_made(at(u, "recipe")) and not vx_ready(vx_look_for(at(u, "recipe")))) < 0
-    if (find(min(2, fe_sides.length)) i: not standing(fe_sides[i])) >= 0:  // (while they bake, so the hill isn't just empty, #494)
-        ui_text_c(ws.x / 2.0, hill_at.y + hill_h * 0.7, "Mustering the armies...", fz(20.0), lk.dim, 0, 0.0)
-    // the column (match_setup.gd's _menu): crest, title, tag line, the plaque of buttons, the foot; centred
-    // over the hill's upper half
-    let cx = ws.x / 2.0
-    let foot = fe_wrap("Type \"centaur romans\" or \"sewer rats with cheese hammers\": the game builds the race and prices every unit fairly.", fz(17.0), 640.0 * fe_k)
-    let plaque_size = float2 { 400.0 + 48.0, 88.0 + 62.0 * 5.0 + 14.0 * 5.0 + 44.0 }
-    let col_h = 90.0 + 130.0 + 33.0 + 26.0 + plaque_size.y + 20.0 + 22.0 * float(foot.length) + 10.0 * 7.0
-    var y = max(0.0, (fe_h - 270.0 * 0.55 - col_h) / 2.0)
-    tb_icon_wide("crest_" + culture_look_of("").ornament, float2 { cx, (y + 45.0) * fe_k }, 90.0 * fe_k)
-    y += 100.0
-    ui_text_c(cx, (y + 6.0) * fe_k, "Age of Anything", fz(104.0), lk.title, 2, 3.5 * fe_k)
-    y += 140.0
-    ui_text_c(cx, y * fe_k, "Your civilisation is whatever you can describe.", fz(26.0), lk.dim, 0, 0.0)
-    y += 33.0 + 10.0 + 26.0 + 10.0
-    let plaque_at = float2 { cx - plaque_size.x / 2.0 * fe_k, y * fe_k }
-    ui_box(plaque_at, plaque_size * fe_k, 1, lk.frame * float4 { 0.6, 0.6, 0.6, 1.0 }, true)
-    var by = y + 22.0
+    return (find(min(2, fe_sides.length)) i: not standing(fe_sides[i])) < 0
+
+// The mods in use, by name ("" with none).
+def fe_mods_on() -> string: return concat_string(map(pack_mods()) p: gstr(p.manifest, "name", p.id), ", ")
+
+// A menu key: a button the column's width, its name at the left and its keyboard key, dim, at the right.
+def fe_key(at:float2, size:float2, label:string, key:string, primary:bool) -> bool:
+    let lk = ui_look
+    let hit = ui_button(at, size, "", primary)
+    let fs = fz(if primary: 30.0 else: 22.0)
+    let y = at.y + (size.y - float(fs)) / 2.0 - 3.0 * fe_k
+    ui_text_f(float2 { at.x + 26.0 * fe_k, y }, label, fs, if primary: lk.title else: lk.text, if primary: 2 else: 1, (if primary: 1.5 else: 1.0) * fe_k)
+    if key != "" and not fe_pad:
+        let ks = fz(15.0)
+        ui_text(float2 { at.x + size.x - 22.0 * fe_k - ui_text_wf(key, ks, 0), at.y + (size.y - float(ks)) / 2.0 - 2.0 * fe_k }, key, ks, lk.dim)
+    return hit
+
+def fe_title_page(dt:float) -> string:
+    let ws = float(gl.window_size())
+    let lk = ui_look_of("")
+    ui_use(lk)
+    let stood = fe_title_scene(0.9)
+    if not stood:  // (while they bake, so the field isn't just empty, #494)
+        ui_text_c(ws.x * 0.73, ws.y * 0.5, "Mustering the armies...", fz(20.0), lk.text, 0, 2.0 * fe_k)
+    let x = max(48.0, fe_w * 0.06)
+    let w = 470.0
+    var y = max(24.0, fe_h * 0.09)
+    ui_text_f(D(x - 4.0, y), "Age of Anything", fz(88.0), lk.title, 2, 3.5 * fe_k)
+    y += 118.0
+    ui_text(D(x, y), "Your civilisation is whatever you can describe.", fz(23.0), lk.text)
+    y += 52.0
+    // the hook: type an army here and it musters on the field, then Battle the AI takes it to the setup
+    ui_text_f(D(x, y), "YOUR ARMY", fz(14.0), fe_caption(lk), 3, 0.0)
+    y += 24.0
+    let bh = 56.0
     var go = ""
-    for([ [ "Battle the AI", "setup" ], [ "Play on the network", "net" ], [ "Load game", "saves" ], [ "Race Lab", "lab" ], [ "Settings", "settings" ], [ "Quit", "quit" ] ]) item, k:
-        let h = if k == 0: 88.0 else: 62.0
-        if ui_button(D(cx / fe_k - 200.0, by), D(400.0, h), "", k == 0): go = item[1]
-        if k == 0: ui_text_c(cx, (by + h / 2.0 - 21.0) * fe_k, item[0], fz(31.0), lk.title, 2, 1.5 * fe_k)
-        else: ui_text_c(cx, (by + h / 2.0 - 15.0) * fe_k, item[0], fz(24.0), lk.text, 1, 1.0 * fe_k)
-        by += h + 14.0
-    y += plaque_size.y + 20.0
-    for(foot) l, k: ui_text_c(cx, (y + 22.0 * float(k)) * fe_k, l, fz(17.0), lk.dim, 0, 0.0)
-    if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "quit"
+    if fe_sides.length:
+        let s = fe_sides[0]
+        if fe_dice(D(x, y), bh * fe_k): fe_roll(0)
+        fe_box(0, D(x + bh + 10.0, y), D(w - bh - 10.0, bh), s.typed, if s.rolled != "": s.rolled else: "describe your army", fz(23.0), false)
+        y += bh + 8.0
+        let name = rstr(s.race, "name")
+        ui_text(D(x + 2.0, y), if s.typed.fe_trim() == "": "{name}  ·  type your own, or roll the dice" else: name, fz(17.0), if s.typed.fe_trim() == "": lk.dim else: lk.title)
+    y += 42.0
+    for([ [ "Battle the AI", "setup", "Enter" ], [ "Play with friends", "net", "N" ], [ "Mods", "mods", "M" ], [ "Load game", "saves", "L" ], [ "Race Lab", "lab", "R" ], [ "Settings", "settings", "S" ], [ "Quit", "quit", "Esc" ] ]) item, k:
+        let h = if k == 0: 74.0 else: 52.0
+        if fe_key(D(x, y), D(w, h), item[0], if fe_field >= 0 and k > 0 and k < 6: "" else: item[2], k == 0): go = item[1]
+        y += h + (if k == 0: 16.0 else: 9.0)
+    let on = fe_mods_on()
+    if on != "":
+        y += 6.0
+        ui_text(D(x + 2.0, y), "Mods on: {on}", fz(17.0), lk.title)
+        if ui_button(D(x + w - 150.0, y - 8.0), D(150.0, 36.0), "Base game", false): go = "modsoff"
+    ui_text(float2 { x * fe_k, ws.y - 30.0 * fe_k }, build_label_now(net_version()), fz(14.0), lk.dim)  // which build this is (#500)
+    // the keys: Enter battles (from the box too); the letters only while nothing has the keyboard
+    if gl.button("return") == 1 or gl.button("kp_enter") == 1: go = "setup"
+    if fe_field < 0:
+        for([ [ "n", "net" ], [ "m", "mods" ], [ "l", "saves" ], [ "r", "lab" ], [ "s", "settings" ] ]) kk: if gl.button(kk[0]) == 1: go = kk[1]
+        if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "quit"
+    elif gl.button("escape") == 1 or gl.button("controller_b") == 1: fe_field = -1  // (Escape in the box: out of it first)
+    return go
+
+// ---- the Mods page (#288): a card per mod; a mod that says how it plays (its manifest's `launch`) starts from here,
+// loaded in place, and the others (new parts, creatures, looks) switch on and off for any battle
+
+var fe_mod_packs = []::Pack  // every mod found, playable ones first, then by name
+let FE_MOD_CARD = float2 { 440.0, 150.0 }
+
+def fe_mod_playable(p:Pack) -> bool: return gstrs(p.manifest, "launch").length > 0
+
+def fe_mods_find():
+    let found = mods_discover(mod_roots)
+    let all = map(sorted_strs(found.get_keys())) id: assert found.get(id)
+    fe_mod_packs = append(filter(all) p: fe_mod_playable(p), filter(all) p: not fe_mod_playable(p))
+
+// A mod's ids in load order with what it needs first (its `depends` that are mods, not the game).
+def fe_mod_with_deps(id:string, out:[string]) -> void:
+    let p = find(fe_mod_packs) q: q.id == id
+    if p < 0: return
+    for(gstrs(fe_mod_packs[p].manifest, "depends")) dep:
+        let dep_id, _want = dep_parts(dep)
+        if dep_id != gstr(lib_pack, "id", ""): fe_mod_with_deps(dep_id, out)
+    push_new(out, id)
+
+// Use exactly these mods now: the data merged again, the voxel units' data read again, the maps and rules the lobby
+// offers, and both sides' races made again under it. "" or why one was refused.
+def fe_mods_set(ids:[string]) -> string:
+    let used = mods_use(ids)
+    vx_loaded = false  // (a mod's bodies, gear and part rules: read again over the game's)
+    vx_rules = []::vx_rule
+    vx_source = ""
+    vx_init()
+    fe_load_maps()
+    fe_rules = load_rules(rules_id())
+    let refused = filter(ids) id: not has_s(used, id)
+    return if refused.length: "{refused[0]}: {mods_refused.get(refused[0], "refused")}" else: ""
+
+// Back to the game alone, and the options a mod's launch set back as they were.
+def fe_mods_off():
+    rules_arg = ""
+    races_arg = ""
+    map_arg = ""
+    mode_arg = ""
+    skirmish = false
+    watch = false
+    reveal = false
+    army_n = 0
+    fe_note = fe_mods_set([])
+    lobby_map = "reed_meadow"
+    fe_set_map(max(0, str_index(fe_maps, lobby_map)))
+    for(fe_sides) s, i:
+        s.typed = ""
+        fe_roll(i)
+
+// A playable mod: loaded with what it needs, its launch options taken, then the battle setup with its map and races.
+def fe_mod_play(id:string) -> string:
+    fe_mods_off()
+    let ids = []::string
+    fe_mod_with_deps(id, ids)
+    let why = fe_mods_set(ids)
+    if why != "": return why
+    for(mods_launch_args([ id ])) a: take_option(a)
+    fe_rules = load_rules(rules_id())
+    if map_arg != "": lobby_map = map_arg
+    fe_set_map(max(0, str_index(fe_maps, lobby_map)))
+    if mode_arg != "": fe_mode_k = max(0, str_index(map(fe_modes) m: m[0], mode_arg))
+    let prompts = if races_arg != "": tokenize(races_arg, "|", " ") else: []::string
+    for(fe_sides) s, i:
+        s.typed = if prompts.length: prompts[i % prompts.length] else: ""
+        s.reroll = 0
+        fe_regen(i)
+    return ""
+
+// An add-on mod switched on or off, the others kept.
+def fe_mod_toggle(id:string) -> string:
+    var ids = map(pack_mods()) p: p.id
+    if has_s(ids, id): ids = filter(ids) m: m != id
+    else: fe_mod_with_deps(id, ids)
+    let why = fe_mods_set(ids)
+    for(fe_sides.length) i: fe_regen(i)
+    return why
+
+def fe_mods_page() -> string:
+    let ws = float(gl.window_size())
+    let lk = ui_look_of("")
+    ui_use(lk)
+    fe_title_scene(0.96)
+    ui_fill(float2_0, ws, float4 { 0.0, 0.0, 0.0, 0.25 })
+    if not fe_mod_packs.length: fe_mods_find()
+    let x = max(48.0, fe_w * 0.06)
+    var y = max(24.0, fe_h * 0.07)
+    ui_text_f(D(x - 3.0, y), "Mods", fz(64.0), lk.title, 2, 3.0 * fe_k)
+    y += 86.0
+    ui_text(D(x, y), "Whole new games on the same engine, and add-ons for your own battles. A mod loads in place: no restart.", fz(19.0), lk.text)
+    y += 44.0
+    let on = map(pack_mods()) p: p.id
+    var go = ""
+    let gap = 16.0
+    let cols = max(1, min(3, int((fe_w - x * 2.0 + gap) / (FE_MOD_CARD.x + gap))))
+    for(fe_mod_packs) p, n:
+        let cx = x + float(n % cols) * (FE_MOD_CARD.x + gap)
+        let cy = y + float(n / cols) * (FE_MOD_CARD.y + gap)
+        let at = D(cx, cy)
+        let size = FE_MOD_CARD * fe_k
+        let playable = fe_mod_playable(p)
+        let lit = has_s(on, p.id)
+        ui_box(at, size, 1, lk.face, false)
+        if lit: ui_outline(at + float2_1 * 4.0 * fe_k, size - float2_1 * 8.0 * fe_k, 2.0 * fe_k, lk.accent)
+        ui_text_f(at + D(20.0, 14.0), gstr(p.manifest, "name", p.id), fz(24.0), lk.title, 1, 1.0 * fe_k)
+        ui_text(at + D(20.0, 48.0), if playable: "A NEW GAME" elif lit: "ADD-ON  ·  ON" else: "ADD-ON", fz(12.0), fe_caption(lk))
+        let desc = fe_wrap(gstr(p.manifest, "tagline", gstr(p.manifest, "description", "")), fz(15.0), size.x - 190.0 * fe_k)
+        for(min(3, desc.length)) l:
+            let more = l == 2 and desc.length > 3
+            ui_text(at + D(20.0, 70.0 + 20.0 * float(l)), desc[l] + (if more: "..." else: ""), fz(15.0), lk.dim)
+        let bs = D(130.0, 48.0)
+        let bat = at + size - bs - D(16.0, 16.0)
+        if playable:
+            if ui_button(bat, bs, "Play", true): go = "mod:" + p.id
+        elif ui_button(bat, bs, if lit: "Switch off" else: "Switch on", false): go = "addon:" + p.id
+    let rows = (fe_mod_packs.length + cols - 1) / cols
+    y += float(rows) * (FE_MOD_CARD.y + gap) + 8.0
+    if not fe_mod_packs.length: ui_text(D(x, y - 40.0), "No mods found in mods/.", fz(19.0), lk.dim)
+    if ui_button(D(x, y), D(200.0, 52.0), "Back", false): go = "back"
+    if on.length and ui_button(D(x + 216.0, y), D(220.0, 52.0), "Base game", false): go = "modsoff"
+    if fe_note != "": ui_text(D(x + 460.0, y + 14.0), fe_note, fz(17.0), FE_STRUCK)
+    if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "back"
     return go
 
 // Settings (the title's and the pause menu's): a card like the saves', the music, the sound and the UI scale, each a
@@ -1629,6 +1771,7 @@ def run_front(page0:string, typed:[string]) -> string:
                     else: go = "load:" + picked
             elif fe_page == "net": go = fe_net_page()
             elif fe_page == "settings": go = fe_settings_card()
+            elif fe_page == "mods": go = fe_mods_page()
         if has_s(args, "roomstart") and fe_page == "setup" and fe_hosting and fe_rooms.length and room_players(fe_rooms[0]) > 0: go = "start"  // (checks: the host starts once a player is in, and shot: is taken in the match, #174)
         if fe_page == "setup" or fe_page == "lab" or fe_page == "title":
             ui_flush()
@@ -1664,6 +1807,7 @@ def run_front(page0:string, typed:[string]) -> string:
             shot_frame = fe_frames
             fe_frames++
             continue
+        for(args) a: if starts_with(a, "modgo:") and fe_page == "mods" and fe_frames == 10: go = a.substring(6, a.length - 6)  // (checks and captures: a mod's card pressed, #288)
         if has_s(args, "loadfirst") and fe_page == "saves" and fe_frames == 10:
             let paths = fe_saves()
             if paths.length: go = "load:" + paths[0]
@@ -1718,6 +1862,21 @@ def run_front(page0:string, typed:[string]) -> string:
             fe_back = "title"
             fe_field = -1
             fe_note = ""
+        elif go == "modsoff": fe_mods_off()
+        elif starts_with(go, "mod:"):
+            fe_note = fe_mod_play(go.substring(4, go.length - 4))
+            if fe_note == "":
+                fe_page = "setup"
+                fe_frames = 0
+                fe_field = 0
+                gl.set_text_input(fe_sides[0].typed)
+        elif starts_with(go, "addon:"): fe_note = fe_mod_toggle(go.substring(6, go.length - 6))
+        elif go == "mods":
+            fe_page = "mods"
+            fe_frames = 0
+            fe_note = ""
+            fe_field = -1
+            fe_mod_packs = []
         elif go == "setup" or go == "lab" or go == "saves" or go == "net" or go == "settings":
             fe_page = go
             fe_frames = 0
