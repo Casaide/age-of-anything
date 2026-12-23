@@ -78,6 +78,7 @@ var g_age = 99
 var g_crew:JV? = nil
 var g_affinity:[string] = []
 var g_no_restrictions = false
+var g_signature = SIGNATURE_TAGS  // (and the tags of every word marked "signature" in the lexicon: a mod's own, #292)
 
 def tget(o:JV, k:string) -> int: return gint(o, k, 0)
 def tadd(o:JV, k:string, n:int): set(o, k, jint(tget(o, k) + n))
@@ -158,6 +159,11 @@ def generate_from(prompt:string, rules:JV, reroll:int) -> JV:
     let fid = if brief.families.length: brief.families[0] else: as_str(rpick(rng, glist(c, "families")))
     g_affinity = [ cid, fid ]
     g_no_restrictions = gbool(rules, "no_restrictions", false)
+    g_signature = copy(SIGNATURE_TAGS)
+    for(sorted_strs(lib_lexicon.keys)) w:
+        let entry = at(lib_lexicon, w)
+        if entry.kind == J_OBJ and gbool(entry, "signature", false):
+            for(gobj(entry, "tags").keys) t: push_new(g_signature, t)
     let tags = shallow_copy(brief.tags)
     tadd(tags, fid, 2)
     tadd(tags, cid, 2)
@@ -596,7 +602,7 @@ def best(cs:[JV], tags:JV, bias:JV, rng:Rng) -> JV:
 def off_theme(p:JV, tags:JV) -> bool:
     if g_no_restrictions: return false
     if any_in(ptags(p), g_affinity): return false
-    return exists(ptags(p)) t: has_s(SIGNATURE_TAGS, t) and tget(tags, t) == 0
+    return exists(ptags(p)) t: has_s(g_signature, t) and tget(tags, t) == 0
 
 def cheapest(cs:[JV]) -> JV:
     var out = cs[0]
@@ -754,7 +760,7 @@ def wear_kit(r:JV, slot:string, age:int) -> bool:
     for(rp.keys) s, i:
         let p = part(as_str(rp.a[i]))
         // (wings are only ever there when asked for, so they always keep their slot: winged greeks fly in their kit, #451)
-        let asked = has_s(ptags(p), "wings") or exists(ptags(p)) t: has_s(SIGNATURE_TAGS, t) and tget(g_brief.tags, t) > 0 and not has_s(own, t)
+        let asked = has_s(ptags(p), "wings") or exists(ptags(p)) t: has_s(g_signature, t) and tget(g_brief.tags, t) > 0 and not has_s(own, t)
         if asked: set(out, s, rp.a[i])
     for(kit.keys) s, i:
         let id = as_str(kit.a[i])

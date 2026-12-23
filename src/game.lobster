@@ -644,6 +644,7 @@ import .game.touch          // (here: it plays through the pad, and leaves the p
 import .game.techtree_page  // (here: it draws with the panel's portraits and the top bar's icons)
 import .game.build_id
 import .game.turf
+import .game.my_mods
 import .game.lobby
 import .game.boot
 import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)

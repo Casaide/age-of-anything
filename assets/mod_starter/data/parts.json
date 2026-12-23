@@ -1,0 +1,46 @@
+[
+ {
+  "id": "hat.STARTER",
+  "_doc": "Your first part: a hat. Type the word STARTER with a race in the battle setup (\"STARTER romans\") and they wear it.",
+  "slot": "head_gear",
+  "tags": [
+   "hat",
+   "helmet",
+   "STARTER"
+  ],
+  "only_if": [
+   "STARTER"
+  ],
+  "stats": {
+   "armour": {
+    "melee": 1,
+    "pierce": 0
+   }
+  },
+  "points": 1,
+  "cost_mix": {
+   "food": 100
+  },
+  "tier": 1,
+  "shapes": [
+   {
+    "t": "poly",
+    "p": [
+     [
+      -5,
+      0
+     ],
+     [
+      0,
+      -8
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "ch": "cloth"
+   }
+  ]
+ }
+]

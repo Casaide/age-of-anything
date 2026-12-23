@@ -1,0 +1,11 @@
+{
+ "words": {
+  "STARTER": {
+   "_doc": "The word players type. Its tags pull in parts with the same tag (the number is how hard). signature: everyone wears them, even over a culture's own kit (like cheese for rats).",
+   "tags": {
+    "STARTER": 5
+   },
+   "signature": true
+  }
+ }
+}
