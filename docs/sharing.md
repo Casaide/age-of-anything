@@ -43,6 +43,10 @@ it opens.
 >
 > To play together: one of you picks **Play on the network**, then **Host a game**, and sends the join code. The other picks
 > **Play on the network**, presses **Paste** and **Join**. You can each take any side before the host starts.
+>
+> To make your own mod: in the mod picker, press **Make a new mod**, then try a race like `jolly romans`. **Open my mods
+> folder** shows its files; change them and press **Look again**. How it all works:
+> https://github.com/Casaide/age-of-anything/blob/main/docs/modding.md
 
 Saves, settings and the art the game bakes for new races go in `~/Library/Application Support/com.casaide.ageofanything`,
 with the last run's log in `last_run.log` there. Deleting that folder starts the game fresh.

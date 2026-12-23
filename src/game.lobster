@@ -120,6 +120,7 @@ var pick_arg = ""         // captures: pick:<building type id>, your first finis
 var selftest = false      // play a few orders through the controls, check the sim took them, quit
 var airtest = false       // does a click on an aircraft, where it's drawn, take it? Then quit (#185)
 var shot_at = 0.0
+var tip_arg = -1    // tip:<n>: captures, the opening tips from the nth (counted from 1)
 var probe_arg = ""  // probe:<json>: with shot:, what was drawn for each unit and building in that frame (Creel's draw probe, #188)
 var start_speed = 1.0
 var look_x = -1
@@ -179,6 +180,7 @@ def take_option(a:string):
     if key == "fsat": window_toggles = map(tokenize(val, ",", " ")) t: string_to_float(t)
     if key == "fsreport": window_report = val
     if key == "at": shot_at = string_to_float(val)
+    if key == "tip": tip_arg = string_to_int(val) - 1
     if key == "record": rec_dir = val
     if key == "typein": rec_type = tokenize(val, "|", " ")
     if key == "from": rec_from = string_to_float(val)
@@ -644,6 +646,7 @@ import .game.touch          // (here: it plays through the pad, and leaves the p
 import .game.techtree_page  // (here: it draws with the panel's portraits and the top bar's icons)
 import .game.build_id
 import .game.turf
+import .game.my_mods
 import .game.lobby
 import .game.boot
 import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
@@ -1419,6 +1422,9 @@ def make_match() -> bool:
         for(b_id.length) b:
             if b_owner[b] == ME: b_hp[b] = max(1, bm_hp[ME][b_kind[b]] * hurt_pct / 100)
     in_net_match = net_on
+    // (an order waits lockstep's delay only when a peer's orders must come in for its turn; alone or against bots it runs
+    // on the next tick, not 400 to 600 ms later: Creel's order_turns, #298)
+    order_turns = if net_on: 2 else: 0
     lockstep = new_lockstep(link, ME, if net_on and net_seats.length: net_seats elif net_on: map(net_people) k: k else: [ ME ])
     lockstep.more = net_others
     lockstep.relay = hosting
@@ -1568,6 +1574,8 @@ def menu_frame_end():
 // The pause menu (Esc, or Start on the pad): a panel of buttons over the dimmed match. In a network
 // match the world goes on (only you stop looking), and Load isn't offered.
 def pause_menu():
+    // (the pad or the mouse, whichever was last: the card shows its keys, #303; padmenu: captures, A held on the pad)
+    if not padtest: pad_last_input(if has_s(args, "padmenu"): PadIn { [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ], [ "a" ] } else: read_pad())
     menu_frame(true)
     pause_menu_body()
     menu_frame_end()
@@ -1662,6 +1670,30 @@ def pause_menu_body():
 import .game.cursor_images
 import .game.cursors
 
+// The camera's centre kept over the map, whatever pans it (the keys, the edges, the pad's stick), so the town can't be
+// lost in the black off its edge (#307).
+def keep_cam_on_map():
+    let w = iso_inv(cam)
+    let c = float2 { clamp(w.x, 0.0, float(W * TILE)), clamp(w.y, 0.0, float(H * TILE)) }
+    if c != w: cam = iso(c.x, c.y)
+
+// A number key that trains nothing at the selected building says why, as its button's card does: what's short, or no
+// room (#307). The key still goes to the controls, which send the order as before.
+def say_why_not_trained():
+    let b = b_index_of(sel_building)
+    if b < 0 or b_owner[b] != ME or build_menu or b_done[b] == 0: return
+    let ctrl = gl.button("left ctrl") >= 1 or gl.button("right ctrl") >= 1 or gl.button("left gui") >= 1 or gl.button("right gui") >= 1
+    if ctrl: return
+    let tr = trainable(b)
+    for(min(9, tr.length)) n:
+        if gl.button(string(n + 1)) == 1:
+            let k = tr[n]
+            let short = short_of(t_cost[k])
+            let why = if short != "": substring(short, 1, short.length - 1) elif pop[ME] >= pop_cap[ME]: "No room: build a House first" else: ""
+            if why != "":
+                banner = unit_name(k) + ": " + why
+                banner_t = seconds_elapsed()
+
 // A match from its start: the camera on your Town Center, the clock at 0, played until it's quit (or a capture's done).
 def play_match():
     // (a town builder starts closer in, where each person reads: the rules' zoom_in, in wheel steps, #156)
@@ -1686,6 +1718,7 @@ def play_match():
     menu_saves = false
     menu_settings = false
     menu_controls = false
+    if fe_pad: pad_on = true  // (the menus were played on the pad: the match's tips and cards start on its words, #307)
     quit_game = false
     told_end = false
     end_watching = false
@@ -1816,6 +1849,8 @@ def play_match():
                 menu_open = true
                 touch_wants_menu = false
             if not padded and not touch_play and not typing_text: scroll()
+            keep_cam_on_map()
+            say_why_not_trained()
             keys()
             school_keys()
             if not padded and not panel_click(mouse_px()) and not road_mouse(): mouse()

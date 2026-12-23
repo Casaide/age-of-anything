@@ -5,6 +5,40 @@ walkthrough; the format, the rules and the plan are in `docs/milestones/m21-moda
 to copy from is `mods/scifi_test/` (an armoured future soldier). Paths are from the project root;
 `lobster` is `~/Dev/lobster/bin/lobster`.
 
+## 0. Your first mod, from the game (no repo needed)
+
+For a friend with a build of the game (the Mac app, or the Steam Deck), not a checkout:
+
+1. In the game's mod picker, press **Make a new mod**. The game makes a starter mod in your own mods folder and switches
+   it on. It's called after its word: `jolly` first, then `merry`, `frosty`, `snowy`...
+2. Start a battle with a race like `jolly romans` or `jolly sewer rats`: everyone wears a red hat with a white bobble.
+3. Press **Open my mods folder** and change the files (any text editor; or ask an AI coding agent such as Claude Code to
+   work in that folder and point it at this page). Then press **Look again** in the picker and start a new battle.
+   If a mod is broken, its card says why.
+
+Your own mods folder (`mods_private/` beside the game's `src/`, never shipped with the game):
+
+| Where | Folder |
+|---|---|
+| Mac app | `~/Library/Application Support/com.casaide.ageofanything/mods_private` (Finder hides Library: use **Open my mods folder**, or Go > Go to Folder) |
+| Steam Deck | `mods_private` in the folder the game is installed in. Gaming Mode can't open folders: the picker shows the full path, open it in Desktop Mode |
+| A checkout | `mods_private/` at the repo root (gitignored) |
+
+What's in the starter (`assets/mod_starter/`, copied with your word in place of `STARTER`):
+
+- `pack.json`: `id`, `name`, `version`, `depends` (the game's id and version), and what the picker shows: `tagline` (one
+  plain sentence, the row in the drop-down), `description` (the longer text in its card) and `pictures` (up to three PNGs
+  inside the mod folder, 16:9, e.g. `["picture.png"]`). `launch`, if you add it, is the options the mod starts with
+  (`rules:`, `map:`, `races:`, step 5b).
+- `data/lexicon.json`: the word. `"signature": true` makes its parts win over a culture's own kit, so `jolly romans`
+  wear the hat instead of their helmets (step 4).
+- `data/parts.json`: the hat, a `head_gear` part that only appears when the word is typed (`only_if`).
+- `data/voxel/gear.json` and `materials.json`: how it looks (step 3), and its colours.
+- `README.md`: the same, short, for the player.
+
+To share a mod, zip its folder; a friend unzips it into their own mods folder. To play one online, every player needs it.
+The rest of this page is the full format, written for a checkout of the repo.
+
 ## 1. Scaffold
 
 ```sh
@@ -95,7 +129,8 @@ Put the file in the mod's `data/voxel/models/`. One voxel is one baked pixel at 
 
 - `data/lexicon.json`: words that give your tag (`"tags": {"scifi": 5}`); with an era, the word also
   carries `era`, a `substitute` and a playful `note` for hosts that keep the era out. A word can set
-  `creature`, `default_creature`, `family`.
+  `creature`, `default_creature`, `family`. `"signature": true` on a word makes its tags signature tags, like the game's
+  `roman` or `cheese`: a part with one is worn when the prompt names it, even where a culture's kit would put its own part.
 - `data/rules/<rule>.json`: `{"+era": ["<your era>"]}` opens your era under that host rule.
 - Cultures and creatures: `data/families.json` / `creatures.json`; `"extends": "imperial"` copies a
   game one and changes only what you name. A culture's `kits` say what its lines wear: roster slot, then age, then
@@ -236,19 +271,30 @@ Look at every picture close up (3x) and at game size (1x) before showing anyone:
 A mod with its own voxel bodies should pass `lobster voxel_check.lobster` and `lobster voxel_proto.lobster -- - check`
 with the mod on. A private mod's pictures stay in its own folder (`mods_private/<id>/renders/`), never in `archive/`.
 
-## 5b. On the Mods page
+## 5b. Choosing it in the battle setup
 
-The title's **Mods** page lists every mod in `mods/` and `mods_private/` as a card, with its `name` and its `tagline` (one
-plain sentence for players; the `description` is shown when there's none). A mod whose manifest has `launch` is a game of
-its own: its card has **Play**, which loads it (and the mods it `depends` on) without a restart, takes the `launch`
-options as if typed after `./play.sh lobby`, and opens the battle setup with its map, rules and races. A mod without
-`launch` is an add-on: **Switch on** keeps it on for every battle until it's switched off. **Base game** on the title or
-the page turns every mod off.
+The battle setup has a **Mod** row under the mode. **Change** opens a list of the player's own mods (those in
+`mods_private/`; the repo's `mods/` never shows there) with **None** at the top. Each row shows the mod's `name` and its
+`tagline`; the one under the mouse or the pad's focus is shown beside the list with its `pictures`, its version and
+`authors`, and its `description`. Picking one loads it (and the mods it `depends` on) without a restart. A mod with
+`launch` also takes those options as if typed after `./play.sh lobby` (its map, rules and races); None puts the game back
+as it is.
 
 ```json
-"tagline": "Build a town where every log, plank and stone is carried by hand, one load at a time.",
-"launch": ["rules:steading", "map:steading_vale", "races:villagers|villagers"]
+"name": "Jolly Hats",
+"tagline": "One plain sentence for the list.",
+"description": "A few sentences for the card beside it.",
+"pictures": ["pictures/field.png", "pictures/town.png"],
+"launch": ["rules:jolly"]
 ```
+
+`pictures` are PNGs inside the mod's folder (up to 3 are shown, one after another; 16:9 fits best). A single `picture`
+works too.
+
+**Playing it with friends.** When you host, everyone plays with your mod. A player who joins without it sees **Get
+\<name\> from the host**, is asked before anything is written, and the host sends it over the game's own connection: only
+the mod's data, Lua, pictures and text (json, lua, png, vox, txt, md), at most 32 MB, written only inside their mods
+folder. It switches on for them by itself, and the host's **Start Battle** waits until everyone has it.
 
 ## 6. Pack
 

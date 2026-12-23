@@ -46,7 +46,7 @@ class FeTrait:
 let FE_TRAITS = [ FeTrait { "Bonuses", "bonus" }, FeTrait { "Own research", "own research" }, FeTrait { "Lacks", "lack" }, FeTrait { "Heroes", "hero" }, FeTrait { "Notes", "note" } ]
 
 var fe_sides = []::FeSide
-var fe_page = "title"  // title, setup, lab, saves, net, settings, mods
+var fe_page = "title"  // title, setup, lab, saves, net, settings
 var fe_back = "title"  // where the saves and network pages go back to
 var fe_k = 1.0         // screen px per design px
 var fe_w = 1600.0      // the window's width in design px
@@ -447,6 +447,17 @@ def fe_prompt(i:int) -> string:
     let typed = s.typed.fe_trim()
     return if typed != "": typed else: s.rolled
 
+// What the generator made of a typed army, when it couldn't take it all (a creature volunteered, words ignored): its
+// notes as one line, shown by the army so a surprise reads as the joke it is ("" when it took every word, or for a roll).
+def fe_race_said(i:int) -> string:
+    let s = fe_sides[i]
+    if s.typed.fe_trim() == "": return ""
+    return concat_string(map(glist(s.race, "notes")) n: as_str(n), " ")
+
+// The gap between the dice and the box: room for the pad's A badge beside the dice when the pad is in use.
+def fe_dice_gap() -> float:
+    return (if fe_pad: 38.0 else: 10.0) * fe_k
+
 // The dice: with the box empty, a new race from random words; with words typed, another roll of those words.
 // Lobby-only randomness: the match gets the words and the roll, as ever.
 def fe_roll(i:int):
@@ -722,6 +733,12 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
     if forging:  // the forge veil: the old army dims while the new one is made
         ui_fill(in_at, in_size, float4 { 0.05, 0.03, 0.01, 0.35 })
         ui_text_c(in_at.x + in_size.x / 2.0, in_at.y + in_size.y / 2.0 - 12.0 * fe_k, "Forging the army...", fz(20.0), lk.accent, 2, 1.5 * fe_k)
+    elif fe_race_said(i) != "":  // (what it made of the words, over the stage's foot: up to 2 lines)
+        let said = fe_wrap(fe_race_said(i), fz(16.0), in_size.x - 16.0 * fe_k)
+        let n = min(2, said.length)
+        let lh = 21.0 * fe_k
+        ui_fill(float2 { in_at.x, in_at.y + in_size.y - float(n) * lh - 12.0 * fe_k }, float2 { in_size.x, float(n) * lh + 12.0 * fe_k }, float4 { 0.05, 0.03, 0.01, 0.6 })
+        for(n) l: ui_text_f(float2 { in_at.x + 8.0 * fe_k, in_at.y + in_size.y - float(n - l) * lh - 6.0 * fe_k }, said[l] + (if l == n - 1 and said.length > n: "..." else: ""), fz(16.0), lk.accent, 0, 1.0 * fe_k)
     elif not compact:
         ui_text_f(float2 { in_at.x + 8.0 * fe_k, in_at.y + in_size.y - 24.0 * fe_k }, "{glist(s.race, "units").length} units, every one priced by its parts", fz(15.0), float4 { 0.96, 0.93, 0.83, 0.85 }, 0, 1.0 * fe_k)
     y = st_at.y + st_size.y + 12.0 * fe_k
@@ -734,7 +751,7 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
         if fe_setup_fixed() and fe_over(float2 { x, y }, float2 { w, ph }): fe_tip([ "The saved game\'s army: it plays on as it was saved" ])
     else:
         if fe_dice(float2 { x, y }, ph): fe_roll(i)
-        fe_box(i, float2 { x + ph + 10.0 * fe_k, y }, float2 { w - ph - 10.0 * fe_k, ph }, s.typed, "...or describe your race", fz(if compact: 20.0 else: 25.0), false)
+        fe_box(i, float2 { x + ph + fe_dice_gap(), y }, float2 { w - ph - fe_dice_gap(), ph }, s.typed, "...or describe your race", fz(if compact: 20.0 else: 25.0), false)
     y += ph + 9.0 * fe_k
     fe_roster_text(s.race, float2 { x, y }, w, if compact: 1 else: 2, fz(if compact: 15.0 else: 17.0))
     if not compact: fe_traits(s, float2 { x, y + 57.0 * fe_k }, w, 26.0 * fe_k, fz(13.0))
@@ -766,9 +783,6 @@ def fe_title_scene(shade:float) -> bool:
     ui_shade(float2_0, float2 { ws.x * 0.66, ws.y }, 16, 1) u, v: float4 { 0.03, 0.02, 0.01, shade * pow(1.0 - u, 1.6) }
     def standing(s:FeSide) -> bool: return s.views_gen == s.gen and (find(s.picks) u: vx_engine_made(at(u, "recipe")) and not vx_ready(vx_look_for(at(u, "recipe")))) < 0
     return (find(min(2, fe_sides.length)) i: not standing(fe_sides[i])) < 0
-
-// The mods in use, by name ("" with none).
-def fe_mods_on() -> string: return concat_string(map(pack_mods()) p: gstr(p.manifest, "name", p.id), ", ")
 
 // A menu key: a button the column's width, its name at the left and its keyboard key, dim, at the right.
 def fe_key(at:float2, size:float2, label:string, key:string, primary:bool) -> bool:
@@ -804,53 +818,58 @@ def fe_title_page(dt:float) -> string:
     if fe_sides.length:
         let s = fe_sides[0]
         if fe_dice(D(x, y), bh * fe_k): fe_roll(0)
-        fe_box(0, D(x + bh + 10.0, y), D(w - bh - 10.0, bh), s.typed, if s.rolled != "": s.rolled else: "describe your army", fz(23.0), false)
+        fe_box(0, float2 { (x + bh) * fe_k + fe_dice_gap(), y * fe_k }, float2 { (w - bh) * fe_k - fe_dice_gap(), bh * fe_k }, s.typed, if s.rolled != "": s.rolled else: "describe your army", fz(23.0), false)
         y += bh + 8.0
         let name = rstr(s.race, "name")
         ui_text(D(x + 2.0, y), if s.typed.fe_trim() == "": "{name}  ·  type your own, or roll the dice" else: name, fz(17.0), if s.typed.fe_trim() == "": lk.dim else: lk.title)
+        let said = fe_wrap(fe_race_said(0), fz(16.0), (w - 4.0) * fe_k)
+        for(min(2, said.length)) l:  // (what it made of the words: why the army isn't quite what was typed)
+            y += 22.0
+            ui_text(D(x + 2.0, y), said[l] + (if l == 1 and said.length > 2: "..." else: ""), fz(16.0), lk.accent)
     y += 42.0
-    for([ [ "Battle the AI", "setup", "Enter" ], [ "Play with friends", "net", "N" ], [ "Mods", "mods", "M" ], [ "Load game", "saves", "L" ], [ "Race Lab", "lab", "R" ], [ "Settings", "settings", "S" ], [ "Quit", "quit", "Esc" ] ]) item, k:
+    for([ [ "Battle the AI", "setup", "Enter" ], [ "Play with friends", "net", "N" ], [ "Load game", "saves", "L" ], [ "Race Lab", "lab", "R" ], [ "Settings", "settings", "S" ], [ "Quit", "quit", "Esc" ] ]) item, k:
         let h = if k == 0: 74.0 else: 52.0
-        if fe_key(D(x, y), D(w, h), item[0], if fe_field >= 0 and k > 0 and k < 6: "" else: item[2], k == 0): go = item[1]
+        if fe_key(D(x, y), D(w, h), item[0], if fe_field >= 0 and k > 0 and k < 5: "" else: item[2], k == 0): go = item[1]
         y += h + (if k == 0: 16.0 else: 9.0)
-    let on = fe_mods_on()
-    if on != "":
-        y += 6.0
-        ui_text(D(x + 2.0, y), "Mods on: {on}", fz(17.0), lk.title)
-        if ui_button(D(x + w - 150.0, y - 8.0), D(150.0, 36.0), "Base game", false): go = "modsoff"
     ui_text(float2 { x * fe_k, ws.y - 30.0 * fe_k }, build_label_now(net_version()), fz(14.0), lk.dim)  // which build this is (#500)
     // the keys: Enter battles (from the box too); the letters only while nothing has the keyboard
     if gl.button("return") == 1 or gl.button("kp_enter") == 1: go = "setup"
     if fe_field < 0:
-        for([ [ "n", "net" ], [ "m", "mods" ], [ "l", "saves" ], [ "r", "lab" ], [ "s", "settings" ] ]) kk: if gl.button(kk[0]) == 1: go = kk[1]
+        for([ [ "n", "net" ], [ "l", "saves" ], [ "r", "lab" ], [ "s", "settings" ] ]) kk: if gl.button(kk[0]) == 1: go = kk[1]
         if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "quit"
     elif gl.button("escape") == 1 or gl.button("controller_b") == 1: fe_field = -1  // (Escape in the box: out of it first)
     return go
 
-// ---- the Mods page (#288): a card per mod; a mod that says how it plays (its manifest's `launch`) starts from here,
-// loaded in place, and the others (new parts, creatures, looks) switch on and off for any battle
+// ---- mods (#295): picked in the battle setup from the player's own (mods_private: the game's mods/ are its experiments,
+// never listed), loaded in place; in the network lobby the host's mods go to everyone, sent by the host to whoever lacks them
 
-var fe_mod_packs = []::Pack  // every mod found, playable ones first, then by name
-let FE_MOD_CARD = float2 { 440.0, 150.0 }
-
-def fe_mod_playable(p:Pack) -> bool: return gstrs(p.manifest, "launch").length > 0
+var fe_mod_packs = []::Pack  // the player's own mods, by id
+var fe_mod_menu = false      // the setup's mod list is open
+var fe_mod_hover = -1        // the row under the mouse in it (0 none, then fe_mod_packs + 1)
+var fe_mod_want = ""         // a joiner: the host's mods as last matched to ours
+var fe_mod_ask = ""          // a joiner: the mod it's asking to get from the host (a yes first, then sent for)
+var fe_mod_asked = false
+var fe_mods_where = ""     // the player's mods folder, in full (shown under the list's buttons)
+var fe_note_good = false   // fe_note is good news (a mod made), not a fault
+var fe_room_mods = "\x01"  // the host: the mods its room last said
+let fe_pic_paths = []::string
+let fe_pic_texs = []::resource<texture>?
 
 def fe_mods_find():
-    let found = mods_discover(mod_roots)
-    let all = map(sorted_strs(found.get_keys())) id: assert found.get(id)
-    fe_mod_packs = append(filter(all) p: fe_mod_playable(p), filter(all) p: not fe_mod_playable(p))
+    fe_mod_packs = my_mods()
+    fe_mods_where = my_mods_where()
 
 // A mod's ids in load order with what it needs first (its `depends` that are mods, not the game).
-def fe_mod_with_deps(id:string, out:[string]) -> void:
-    let p = find(fe_mod_packs) q: q.id == id
-    if p < 0: return
-    for(gstrs(fe_mod_packs[p].manifest, "depends")) dep:
+def fe_mod_with_deps(id:string, out:[string], found:dictionary<string, Pack>) -> void:
+    let p = found.get(id)
+    if not p: return
+    for(gstrs(p.manifest, "depends")) dep:
         let dep_id, _want = dep_parts(dep)
-        if dep_id != gstr(lib_pack, "id", ""): fe_mod_with_deps(dep_id, out)
+        if dep_id != gstr(lib_pack, "id", ""): fe_mod_with_deps(dep_id, out, found)
     push_new(out, id)
 
 // Use exactly these mods now: the data merged again, the voxel units' data read again, the maps and rules the lobby
-// offers, and both sides' races made again under it. "" or why one was refused.
+// offers, and the sides' races made again under it. "" or why one was refused.
 def fe_mods_set(ids:[string]) -> string:
     let used = mods_use(ids)
     vx_loaded = false  // (a mod's bodies, gear and part rules: read again over the game's)
@@ -875,15 +894,13 @@ def fe_mods_off():
     fe_note = fe_mods_set([])
     lobby_map = "reed_meadow"
     fe_set_map(max(0, str_index(fe_maps, lobby_map)))
-    for(fe_sides) s, i:
-        s.typed = ""
-        fe_roll(i)
+    for(fe_sides.length) i: fe_regen(i)
 
-// A playable mod: loaded with what it needs, its launch options taken, then the battle setup with its map and races.
+// A mod picked: loaded with what it needs, its launch options taken, the setup on its map with its races.
 def fe_mod_play(id:string) -> string:
     fe_mods_off()
     let ids = []::string
-    fe_mod_with_deps(id, ids)
+    fe_mod_with_deps(id, ids, mods_discover(mod_roots))
     let why = fe_mods_set(ids)
     if why != "": return why
     for(mods_launch_args([ id ])) a: take_option(a)
@@ -893,64 +910,207 @@ def fe_mod_play(id:string) -> string:
     if mode_arg != "": fe_mode_k = max(0, str_index(map(fe_modes) m: m[0], mode_arg))
     let prompts = if races_arg != "": tokenize(races_arg, "|", " ") else: []::string
     for(fe_sides) s, i:
-        s.typed = if prompts.length: prompts[i % prompts.length] else: ""
-        s.reroll = 0
+        if prompts.length:  // (a mod's own races; otherwise what was typed and rolled stays)
+            s.typed = prompts[i % prompts.length]
+            s.reroll = 0
         fe_regen(i)
     return ""
 
-// An add-on mod switched on or off, the others kept.
-def fe_mod_toggle(id:string) -> string:
-    var ids = map(pack_mods()) p: p.id
-    if has_s(ids, id): ids = filter(ids) m: m != id
-    else: fe_mod_with_deps(id, ids)
-    let why = fe_mods_set(ids)
-    for(fe_sides.length) i: fe_regen(i)
-    return why
+// The mod in use, by name ("None").
+def fe_mod_name() -> string:
+    let ms = pack_mods()
+    return if ms.length: gstr(ms[ms.length - 1].manifest, "name", ms[ms.length - 1].id) else: "None"
 
-def fe_mods_page() -> string:
+// A mod's pictures (its `pictures`, or one `picture`): PNGs inside its folder.
+def fe_mod_pictures(p:Pack) -> [string]:
+    let rel = gstrs(p.manifest, "pictures")
+    if gstr(p.manifest, "picture", "") != "": rel.push(gstr(p.manifest, "picture", ""))
+    return map(filter(rel) f: mod_bundle_path_ok(f) and ends_with(lowercase(f), ".png")) f: p.dir + "/" + f
+
+// A picture filling a box (cut to its shape, not stretched); nothing if it won't load.
+def fe_picture(path:string, at:float2, size:float2):
+    var k = find(fe_pic_paths) q: q == path
+    if k < 0:
+        fe_pic_paths.push(path)
+        fe_pic_texs.push(gl.load_texture(path, texture_format_clamp))
+        k = fe_pic_paths.length - 1
+    let t = fe_pic_texs[k]
+    if not t: return
+    let sz = float(gl.texture_size(t))
+    let fit = min(sz.x / size.x, sz.y / size.y)  // (the picture's middle, the box's shape)
+    let uv = size * fit / sz
+    let u0 = (float2_1 - uv) / 2.0
+    ui_batch_flush()
+    gl.set_shader("textured_color")
+    gl.set_primitive_texture(0, t)
+    gl.color(float4_1):
+        gl.draw_mesh("PCT", [ float3 { at.x, at.y, 0.0 }, float3 { at.x + size.x, at.y, 0.0 }, float3 { at.x + size.x, at.y + size.y, 0.0 }, float3 { at.x, at.y + size.y, 0.0 } ],
+                     map(4): float4_1, []::float3, [ u0, float2 { u0.x + uv.x, u0.y }, u0 + uv, float2 { u0.x, u0.y + uv.y } ], []::float2, [ 0, 2, 1, 0, 3, 2 ])
+    gl.set_shader("color")
+
+// The setup's mod list (over the page): None and the player's own mods, a row each (name, tagline); the one under the
+// mouse (else the one in use) shown at the right with its pictures and description. Picking one loads it.
+def fe_mod_menu_page() -> string:
     let ws = float(gl.window_size())
     let lk = ui_look_of("")
     ui_use(lk)
-    fe_title_scene(0.96)
-    ui_fill(float2_0, ws, float4 { 0.0, 0.0, 0.0, 0.25 })
-    if not fe_mod_packs.length: fe_mods_find()
-    let x = max(48.0, fe_w * 0.06)
-    var y = max(24.0, fe_h * 0.07)
-    ui_text_f(D(x - 3.0, y), "Mods", fz(64.0), lk.title, 2, 3.0 * fe_k)
-    y += 86.0
-    ui_text(D(x, y), "Whole new games on the same engine, and add-ons for your own battles. A mod loads in place: no restart.", fz(19.0), lk.text)
-    y += 44.0
-    let on = map(pack_mods()) p: p.id
+    ui_fill(float2_0, ws, float4 { 0.0, 0.0, 0.0, 0.55 })
+    let size = float2 { min(1180.0, fe_w - 60.0), min(700.0, fe_h - 60.0) }
+    let at0 = float2 { (fe_w - size.x) / 2.0, (fe_h - size.y) / 2.0 }
+    fe_panel(D(at0.x, at0.y), D(size.x, size.y), lk, culture_look_of("").ornament)
     var go = ""
-    let gap = 16.0
-    let cols = max(1, min(3, int((fe_w - x * 2.0 + gap) / (FE_MOD_CARD.x + gap))))
-    for(fe_mod_packs) p, n:
-        let cx = x + float(n % cols) * (FE_MOD_CARD.x + gap)
-        let cy = y + float(n / cols) * (FE_MOD_CARD.y + gap)
-        let at = D(cx, cy)
-        let size = FE_MOD_CARD * fe_k
-        let playable = fe_mod_playable(p)
-        let lit = has_s(on, p.id)
-        ui_box(at, size, 1, lk.face, false)
-        if lit: ui_outline(at + float2_1 * 4.0 * fe_k, size - float2_1 * 8.0 * fe_k, 2.0 * fe_k, lk.accent)
-        ui_text_f(at + D(20.0, 14.0), gstr(p.manifest, "name", p.id), fz(24.0), lk.title, 1, 1.0 * fe_k)
-        ui_text(at + D(20.0, 48.0), if playable: "A NEW GAME" elif lit: "ADD-ON  ·  ON" else: "ADD-ON", fz(12.0), fe_caption(lk))
-        let desc = fe_wrap(gstr(p.manifest, "tagline", gstr(p.manifest, "description", "")), fz(15.0), size.x - 190.0 * fe_k)
-        for(min(3, desc.length)) l:
-            let more = l == 2 and desc.length > 3
-            ui_text(at + D(20.0, 70.0 + 20.0 * float(l)), desc[l] + (if more: "..." else: ""), fz(15.0), lk.dim)
-        let bs = D(130.0, 48.0)
-        let bat = at + size - bs - D(16.0, 16.0)
-        if playable:
-            if ui_button(bat, bs, "Play", true): go = "mod:" + p.id
-        elif ui_button(bat, bs, if lit: "Switch off" else: "Switch on", false): go = "addon:" + p.id
-    let rows = (fe_mod_packs.length + cols - 1) / cols
-    y += float(rows) * (FE_MOD_CARD.y + gap) + 8.0
-    if not fe_mod_packs.length: ui_text(D(x, y - 40.0), "No mods found in mods/.", fz(19.0), lk.dim)
-    if ui_button(D(x, y), D(200.0, 52.0), "Back", false): go = "back"
-    if on.length and ui_button(D(x + 216.0, y), D(220.0, 52.0), "Base game", false): go = "modsoff"
-    if fe_note != "": ui_text(D(x + 460.0, y + 14.0), fe_note, fz(17.0), FE_STRUCK)
-    if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "back"
+    let x = at0.x + 40.0
+    var y = at0.y + 34.0
+    ui_text_f(D(x, y), "Choose a mod", fz(40.0), lk.title, 2, 2.0 * fe_k)
+    y += 56.0
+    ui_text(D(x, y), if fe_hosting: "Everyone in the game plays with it. A player who doesn\'t have it can get it from you." else: "A mod changes the game you\'re about to play. Your mods are in your mods folder.", fz(17.0), lk.dim)
+    y += 40.0
+    let list_w = 430.0
+    let row_h = 66.0
+    let on = pack_mods()
+    let on_id = if on.length: on[on.length - 1].id else: ""
+    fe_mod_hover = -1
+    let rows = fe_mod_packs.length + 1
+    let room = int((at0.y + size.y - 150.0 - y) / (row_h + 8.0))
+    for(min(rows, room)) r:
+        let ra = D(x, y + float(r) * (row_h + 8.0))
+        let rs = D(list_w, row_h)
+        let p = if r > 0: fe_mod_packs[r - 1] else: nil
+        let picked = if p: p.id == on_id else: on_id == ""
+        if ui_button(ra, rs, "", picked): go = if p: "mod:" + p.id else: "modsoff"
+        if fe_over(ra, rs): fe_mod_hover = r
+        ui_text_f(ra + D(18.0, 10.0), if p: gstr(p.manifest, "name", p.id) else: "None", fz(22.0), lk.title, 1, 1.0 * fe_k)
+        let sub = if p: gstr(p.manifest, "tagline", "") else: "The game as it is"
+        let fit = fe_wrap(sub, fz(15.0), rs.x - 36.0 * fe_k)
+        if fit.length: ui_text(ra + D(18.0, 38.0), fit[0] + (if fit.length > 1: "..." else: ""), fz(15.0), lk.dim)
+    if not fe_mod_packs.length:
+        for(fe_wrap("You have no mods yet. Mods you make, or get from a host when you join their game, go in your mods folder.", fz(16.0), list_w * fe_k)) l, k:
+            ui_text(D(x, y + row_h + 20.0 + 22.0 * float(k)), l, fz(16.0), lk.dim)
+    if ui_focus >= 0 and ui_focus < min(rows, room): fe_mod_hover = ui_focus  // (a pad: the focused row)
+    // the one shown: under the mouse or the pad's focus, else the one in use
+    let show_r = if fe_mod_hover >= 0: fe_mod_hover else: 1 + max(-1, find(fe_mod_packs) q: q.id == on_id)
+    let dx = x + list_w + 30.0
+    let dw = at0.x + size.x - 40.0 - dx
+    if show_r > 0:
+        let p = fe_mod_packs[show_r - 1]
+        let pics = fe_mod_pictures(p)
+        let ph = min(dw * 9.0 / 16.0, size.y * 0.36)
+        fe_well(D(dx, y), D(dw, ph))
+        if pics.length: fe_picture(pics[int(seconds_elapsed() / 4.0) % pics.length], D(dx + 4.0, y + 4.0), D(dw - 8.0, ph - 8.0))
+        else: ui_text_c((dx + dw / 2.0) * fe_k, (y + ph / 2.0 - 10.0) * fe_k, "No picture", fz(17.0), lk.dim, 0, 0.0)
+        var ty = y + ph + 16.0
+        ui_text_f(D(dx, ty), gstr(p.manifest, "name", p.id), fz(26.0), lk.title, 1, 1.0 * fe_k)
+        ty += 36.0
+        let by = concat_string(gstrs(p.manifest, "authors"), ", ")
+        ui_text(D(dx, ty), "Version {gstr(p.manifest, "version", "?")}" + (if by != "": "  ·  by {by}" else: ""), fz(14.0), fe_caption(lk))
+        ty += 26.0
+        let desc = fe_wrap(gstr(p.manifest, "description", gstr(p.manifest, "tagline", "")), fz(16.0), dw * fe_k)
+        let fit = max(1, int((at0.y + size.y - 150.0 - ty) / 22.0))
+        for(min(fit, desc.length)) l: ui_text(D(dx, ty + 22.0 * float(l)), desc[l] + (if l == fit - 1 and desc.length > fit: "..." else: ""), fz(16.0), lk.text)
+    else:
+        for(fe_wrap("Play the game as it is, with no mod. Players joining you need nothing extra.", fz(17.0), dw * fe_k)) l, k:
+            ui_text(D(dx, y + 22.0 * float(k)), l, fz(17.0), lk.text)
+    // the player's own folder (#301): a new mod, the folder opened, looked at again, and where it is (a Deck in Gaming Mode
+    // opens nothing, so its player finds it by the path in Desktop Mode)
+    let fy = at0.y + size.y - 104.0
+    if fe_note != "": ui_text(D(x, fy - 34.0), fe_note, fz(16.0), if fe_note_good: lk.title else: FE_STRUCK)
+    if ui_button(D(x, fy), D(150.0, 50.0), "Back", false): go = "modclose"
+    var bx = x + 166.0
+    for([ [ "Make a new mod", "modnew", "250" ], [ "Open my mods folder", "modopen", "290" ], [ "Look again", "modlook", "190" ] ]) b:
+        let bw = float(string_to_int(b[2]))
+        if ui_button(D(bx, fy), D(bw, 50.0), b[0], false): go = b[1]
+        bx += bw + 16.0
+    ui_text(D(x, fy + 60.0), "Your mods folder: " + fe_mods_where, fz(14.0), fe_caption(lk))
+    if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "modclose"
+    return go
+
+// A mod as the room's lobby names it: its id, signature, name and how big it is to send.
+def fe_room_mod_json(p:Pack) -> JV:
+    let o = jobj()
+    set(o, "id", jstr(p.id))
+    set(o, "sig", jstr(p.sig))
+    set(o, "name", jstr(gstr(p.manifest, "name", p.id)))
+    set(o, "bytes", jint(mod_bundle(p).length))
+    return o
+
+// The host's room each frame: the mods in use into its lobby, and the mods joiners asked for sent (or why not).
+def fe_room_mods_tick(r:Room):
+    if fe_room_mods != net_packs():
+        fe_room_mods = net_packs()
+        r.mods = jarr(map(pack_mods()) p: fe_room_mod_json(p))
+    for(r.asks) a:
+        let g = string_to_int(a[0])
+        let k = find(pack_mods()) q: q.id == a[1]
+        if k < 0: room_send_mod(r, g, a[1], "", "the host isn\'t playing with that mod now")
+        else:
+            let bundle = mod_bundle(pack_mods()[k])
+            if bundle.length > MOD_BUNDLE_MAX: room_send_mod(r, g, a[1], "", "it\'s bigger than {MOD_BUNDLE_MAX / (1024 * 1024)} MB")
+            else: room_send_mod(r, g, a[1], bundle, "")
+    r.asks = []
+
+// The host's mods, as the joiner's lobby says: [id, name, bytes] of each one we don't have as the host has it.
+def fe_mods_lacking() -> [[string]]:
+    if not fe_guests.length: return []
+    return map(filter(glist(fe_guests[0].lobby, "mods")) m: not has_s(lib_mods, gstr(m, "sig", ""))) m: [ gstr(m, "id", ""), gstr(m, "name", ""), string(gint(m, "bytes", 0)) ]
+
+// A joiner, each frame: the host's mods switched on here if we have them (once per change), a mod the host sent written
+// into our mods folder (checked first: gen/mods' mod_unbundle), and our mods told to the host.
+def fe_guest_mods(g:Guest):
+    if g.got_mod != "":
+        let id, why = mod_unbundle(g.got_mod, mod_roots[mod_roots.length - 1])
+        g.got_mod = ""
+        fe_note = if why != "": "Couldn\'t take the host\'s mod: {why}" else: ""
+        fe_mod_ask = ""
+        fe_mod_asked = false
+        fe_mod_want = ""  // (try again with it)
+        if id != "": print "mods: got {id} from the host"
+    if g.mod_error != "":
+        fe_note = "The host didn\'t send the mod: {g.mod_error}"
+        g.mod_error = ""
+        fe_mod_asked = false
+    if g.lobby.kind == J_OBJ:
+        let host = glist(g.lobby, "mods")
+        let want = concat_string(map(host) m: gstr(m, "sig", ""), ",")
+        if want != fe_mod_want:
+            fe_mod_want = want
+            let found = mods_discover(mod_roots)
+            let ids = []::string
+            for(host) m: fe_mod_with_deps(gstr(m, "id", ""), ids, found)
+            let have = filter(ids) id: found.get(id) != nil
+            fe_mods_set(have)
+    guest_packs(g, net_packs())
+
+// The setup's mod row: what's in use, and the button that opens the list (a joiner: the host's, and getting it).
+def fe_mod_row(at:float2, w:float) -> string:
+    let lk = ui_look
+    var go = ""
+    if fe_joining:
+        let lacking = fe_mods_lacking()
+        if not lacking.length:
+            let name = fe_mod_name()
+            ui_text_c((at.x + w / 2.0) * fe_k, (at.y + 8.0) * fe_k, "Mod: " + name + (if name != "None": "  (the host\'s)" else: ""), fz(19.0), lk.text, 0, 0.0)
+        else:
+            let m = lacking[0]
+            let mb = "{max(1, (string_to_int(m[2]) + 524288) / 1048576)} MB"
+            if fe_mod_asked:
+                ui_text_c((at.x + w / 2.0) * fe_k, (at.y + 8.0) * fe_k, "Getting {m[1]} from the host ({mb})...", fz(18.0), lk.accent, 0, 0.0)
+            elif fe_mod_ask == m[0]:
+                ui_text_c((at.x + w / 2.0) * fe_k, (at.y - 16.0) * fe_k, "Put {m[1]} ({mb}) in your mods folder?", fz(16.0), lk.text, 0, 0.0)
+                if ui_button(D(at.x, at.y + 6.0), D(w / 2.0 - 6.0, 38.0), "Yes, get it", true): go = "modget"
+                if ui_button(D(at.x + w / 2.0 + 6.0, at.y + 6.0), D(w / 2.0 - 6.0, 38.0), "No", false): fe_mod_ask = ""
+            else:
+                if ui_button(D(at.x, at.y), D(w, 40.0), "", false): fe_mod_ask = m[0]
+                ui_text_c((at.x + w / 2.0) * fe_k, (at.y + 8.0) * fe_k, "Get {m[1]} from the host", fz(18.0), FE_STRUCK, 1, 0.0)
+                ui_text_c((at.x + w / 2.0) * fe_k, (at.y + 46.0) * fe_k, "The host plays with the mod {m[1]}, and you don\'t have it", fz(14.0), FE_STRUCK, 0, 0.0)
+        return go
+    if fe_setup_fixed():
+        ui_text_c((at.x + w / 2.0) * fe_k, (at.y + 8.0) * fe_k, "Mod: " + fe_mod_name(), fz(19.0), lk.text, 0, 0.0)
+        return go
+    if ui_button(D(at.x, at.y), D(w, 40.0), "", false): go = "modmenu"
+    ui_text(D(at.x + 16.0, at.y + 8.0), "Mod: " + fe_mod_name(), fz(19.0), lk.text)
+    let ch = "Change"
+    ui_text(float2 { (at.x + w - 16.0) * fe_k - ui_text_wf(ch, fz(15.0), 0), (at.y + 11.0) * fe_k }, ch, fz(15.0), lk.dim)
+    if fe_note != "": ui_text_c((at.x + w / 2.0) * fe_k, (at.y + 46.0) * fe_k, fe_note, fz(14.0), FE_STRUCK, 0, 0.0)
     return go
 
 // Settings (the title's and the pause menu's): a card like the saves', the music, the sound and the UI scale, each a
@@ -1005,6 +1165,7 @@ def fe_player_side(i:int) -> bool:
 
 def fe_room_open():
     fe_room_close()
+    fe_room_mods = "\x01"  // (the new room is told the mods)
     fe_rooms = [ room_open(NET_PORT, "Battle", fe_maps[fe_map_k]) ]
     fe_swarm = swarm_host(NET_PORT)
     fe_code_copied = ""
@@ -1041,6 +1202,9 @@ def fe_room_close():
     fe_guests = []
     fe_joining = false
     fe_my_side = -1
+    fe_mod_want = ""
+    fe_mod_ask = ""
+    fe_mod_asked = false
 
 // The room each frame: our sides into it, joiners' words out of it into their sides, the code onto the clipboard.
 def fe_room_tick():
@@ -1050,6 +1214,7 @@ def fe_room_tick():
     r.mode = lobby_mode
     r.fixed = fe_host_save != ""
     room_sides(r, map(fe_sides) side: side.team, map(fe_sides.length) i: fe_prompt(i), map(fe_sides) side: side.reroll)
+    fe_room_mods_tick(r)
     room_tick(r)
     for(r.sides) rs, i:
         if rs.who == ROOM_PLAYER and i < fe_sides.length and (fe_sides[i].typed != rs.prompt or fe_sides[i].reroll != rs.reroll):
@@ -1114,6 +1279,7 @@ def fe_guest_sync() -> string:
     let g = fe_guests[0]
     guest_tick(g)
     if g.world != "": return "join"
+    fe_guest_mods(g)  // (first: the host's map may be a mod's)
     let map_id = gstr(g.lobby, "map", "")
     if map_id != "" and map_id != fe_maps[fe_map_k] and str_index(fe_maps, map_id) >= 0: fe_set_map(str_index(fe_maps, map_id))
     let mode = str_index(map(fe_modes) m: m[0], gstr(g.lobby, "mode", ""))
@@ -1168,7 +1334,7 @@ def fe_setup_page(dt:float) -> string:
         for(col) i, r:
             let mine_t = if fe_joining and fe_my_side >= 0: fe_sides[fe_my_side].team else: fe_sides[0].team
             let jw = fe_lobby_who(i)
-            let who = if fe_joining: fe_joiner_who(i, jw, mine_t) elif i == 0: "You" elif fe_player_side(i): "A player" elif fe_hosting and c == 0: "Ally (AI): a player can take it" elif fe_hosting: "The AI: a player can take it" elif c == 0: "Ally (AI)" else: "The AI"
+            let who = if fe_joining: fe_joiner_who(i, jw, mine_t) elif i == 0: "You" elif fe_player_side(i): (if fe_rooms[0].sides[i].mods_ok: "A player" else: "A player (getting the mod)") elif fe_hosting and c == 0: "Ally (AI): a player can take it" elif fe_hosting: "The AI: a player can take it" elif c == 0: "Ally (AI)" else: "The AI"
             fe_side_panel(i, D(x, row_y + float(r) * (each + 30.0)), D(col_w, each), compact, who, dt)
     // the middle: the cast "vs", the map card, the AI's level, Start
     let cx = 26.0 + col_w + 22.0
@@ -1177,7 +1343,7 @@ def fe_setup_page(dt:float) -> string:
     let card_w = centre_w - 16.0
     let pic_w = card_w - 44.0
     let pic_h = pic_w * 0.5 + 8.0
-    let card_h = 36.0 + 52.0 + pic_h + 16.0 + 30.0 + 46.0 + 30.0
+    let card_h = 36.0 + 52.0 + pic_h + 16.0 + 30.0 + 46.0 + 30.0 + 56.0  // (+ the mod row, #295)
     let card_y = row_y + 110.0 + (row_h - 110.0 - 300.0 - card_h) / 2.0
     let card_at = D(cx + 8.0, card_y)
     fe_panel(card_at, D(card_w, card_h), lk, culture_look_of("").ornament)
@@ -1204,6 +1370,9 @@ def fe_setup_page(dt:float) -> string:
     ui_text_c(mid * fe_k, (y + 6.0) * fe_k, "Mode: " + fe_modes[fe_mode_k][1], fz(19.0), lk.text, 0, 0.0)
     if fe_over(D(cx + 70.0, y), D(centre_w - 140.0, 36.0)) and fe_modes[fe_mode_k][2] != "": fe_tip(append([ fe_modes[fe_mode_k][1] ], fe_wrap(fe_modes[fe_mode_k][2], fz(15.0), 520.0 * fe_k)))
     lobby_mode = fe_modes[fe_mode_k][0]
+    y += 50.0
+    let mod_go = fe_mod_row(float2 { cx + 30.0, y }, centre_w - 60.0)
+    if mod_go != "": go = mod_go
     // the AI's level (1v1; a team game has it in each AI's panel), Start, the hint
     let by = fe_h - 22.0 - 30.0 - 100.0
     if not compact and not fe_player_side(1) and not fe_joining:
@@ -1217,9 +1386,10 @@ def fe_setup_page(dt:float) -> string:
     let start_k = ui_hits.length
     if ui_button(D(cx + 8.0, by), D(card_w, 100.0), "", true): go = "start"
     let players = if fe_rooms.length: room_players(fe_rooms[0]) else: 0
-    let held = (fe_hosting and not players) or fe_joining  // (Start isn't ours yet, or at all)
+    let lacking = if fe_rooms.length: room_lacking(fe_rooms[0]) else: 0
+    let held = (fe_hosting and (not players or lacking > 0)) or fe_joining  // (Start isn't ours yet, or at all; or a player lacks the mod, #295)
     ui_text_c(mid * fe_k, (by + 24.0) * fe_k, "Start Battle", fz(40.0), lk.title * float4 { breathe, breathe, breathe, 1.0 } * (if held: float4 { 0.6, 0.6, 0.6, 1.0 } else: float4_1), 2, 2.0 * fe_k)
-    ui_text_c(mid * fe_k, (by + 112.0) * fe_k, if fe_joining: "Waiting for the host to start" elif fe_hosting and not players: "Waiting for a player to join" elif fe_hosting: "{players} player{if players == 1: "" else: "s"} in: Start when everyone is ready" elif fe_pad: "X: roll the dice  -  Start: start  -  B: back" else: "Esc in battle: pause and menu", fz(16.0), lk.dim, 0, 0.0)
+    ui_text_c(mid * fe_k, (by + 112.0) * fe_k, if fe_joining: "Waiting for the host to start" elif fe_hosting and not players: "Waiting for a player to join" elif fe_hosting and lacking > 0: "Waiting: {lacking} player{if lacking == 1: " is" else: "s are"} getting the mod" elif fe_hosting: "{players} player{if players == 1: "" else: "s"} in: Start when everyone is ready" elif fe_pad: "X: roll the dice  -  Start: start  -  B: back" else: "Esc in battle: pause and menu", fz(16.0), lk.dim, 0, 0.0)
     if fe_hosting:
         ui_text_c(ws.x / 2.0, 66.0 * fe_k, fe_room_line(), fz(18.0), lk.accent, 0, 0.0)
         if (gl.button("c") == 1 and fe_field < 0) or gl.button("controller_y") == 1:
@@ -1630,7 +1800,7 @@ def fe_loader(status:string, frac:float):
             fe_tip_t = seconds_elapsed()
         for(fe_wrap("Tip: " + fe_tips[fe_tip_k], fz(16.0), bw)) l, r: ui_text(float2 { bx, bar_y + (28.0 + 22.0 * float(r)) * k }, l, fz(16.0), FE_LD_DIM)
     // under it all, the main keys in a line (the pause menu's Controls has them all, #287)
-    let keys = controls_short()
+    let keys = controls_short(fe_pad)
     var kfs = 17.0
     while kfs > 11.0 and ui_text_wf(keys, fz(kfs), 0) > w: kfs -= 1.0
     ui_text_c(ws.x / 2.0, cy + (card.y + 18.0) * k, keys, fz(kfs), FE_LD_DIM, 0, 0.0)
@@ -1763,7 +1933,7 @@ def run_front(page0:string, typed:[string]) -> string:
         var go = ""
         ui_batch():  // (the page's fills, lines and studs in as few draws as can be)
             if fe_page == "title": go = fe_title_page(dt)
-            elif fe_page == "setup": go = fe_setup_page(dt)
+            elif fe_page == "setup": go = if fe_mod_menu: fe_mod_menu_page() else: fe_setup_page(dt)
             elif fe_page == "lab": go = fe_lab_page(dt)
             elif fe_page == "saves":
                 let picked = fe_saves_card(fe_note, true)
@@ -1776,7 +1946,6 @@ def run_front(page0:string, typed:[string]) -> string:
                     else: go = "load:" + picked
             elif fe_page == "net": go = fe_net_page()
             elif fe_page == "settings": go = fe_settings_card()
-            elif fe_page == "mods": go = fe_mods_page()
         if has_s(args, "roomstart") and fe_page == "setup" and fe_hosting and fe_rooms.length and room_players(fe_rooms[0]) > 0: go = "start"  // (checks: the host starts once a player is in, and shot: is taken in the match, #174)
         if fe_page == "setup" or fe_page == "lab" or fe_page == "title":
             ui_flush()
@@ -1812,7 +1981,13 @@ def run_front(page0:string, typed:[string]) -> string:
             shot_frame = fe_frames
             fe_frames++
             continue
-        for(args) a: if starts_with(a, "modgo:") and fe_page == "mods" and fe_frames == 10: go = a.substring(6, a.length - 6)  // (checks and captures: a mod's card pressed, #288)
+        for(args) a:  // (checks and captures, #295: modmenu opens the setup's mod list; modpick:<id> picks a mod; modget gets the host's)
+            if a == "modmenu" and fe_page == "setup" and fe_frames == 5: go = "modmenu"
+            if starts_with(a, "modpick:") and fe_page == "setup" and fe_frames == 10: go = "mod:" + a.substring(8, a.length - 8)
+            if a == "modnew" and fe_mod_menu and fe_frames == 10: go = "modnew"  // (captures: a new mod made from the list, #301)
+            if a == "modget" and fe_joining and not fe_mod_asked and fe_mods_lacking().length:
+                fe_mod_ask = fe_mods_lacking()[0][0]
+                go = "modget"
         if has_s(args, "loadfirst") and fe_page == "saves" and fe_frames == 10:
             let paths = fe_saves()
             if paths.length: go = "load:" + paths[0]
@@ -1821,8 +1996,8 @@ def run_front(page0:string, typed:[string]) -> string:
             if loop_round > 0: fe_set_map(fe_map_k + 1)
             go = "start"
         // captures: the page once its armies stand
-        let room_waits = has_s(args, "roomshot") and not (if fe_joining: fe_guests.length and fe_guests[0].side >= 0 and glist(fe_guests[0].lobby, "sides").length > 0 else: fe_rooms.length and room_players(fe_rooms[0]) > 0)  // (captures: a player in the room)
-        if shot != "" and has_s(args, "roomshot") and not room_waits and shot_frame < 0 and fe_joining and (filter(fe_sides) sd: sd.views_gen != sd.gen).length == 0: shot_frame = fe_frames + 3                                 // (the host may start any moment)
+        let room_waits = has_s(args, "roomshot") and not (if fe_joining: fe_guests.length and fe_guests[0].side >= 0 and glist(fe_guests[0].lobby, "sides").length > 0 else: fe_rooms.length and room_players(fe_rooms[0]) > 0 and room_lacking(fe_rooms[0]) == 0)  // (captures: a player in the room, with the mods)
+        if shot != "" and has_s(args, "roomshot") and not room_waits and shot_frame < 0 and fe_joining and (filter(fe_sides) sd: sd.views_gen != sd.gen).length == 0: shot_frame = fe_frames + 3                                                                    // (the host may start any moment)
         if shot != "" and not room_waits and not has_s(args, "lobbyloop") and not has_s(args, "loadfirst") and not has_s(args, "roomstart") and (fe_sides.length == 0 or (filter(fe_sides) s: s.views_gen != s.gen).length == 0 or fe_page == "lab") and (not fe_looks_waiting() or fe_frames > 900) and shot_frame < 0: shot_frame = fe_frames + (if fe_page == "lab": 90 else: 20)
         if rec_dir != "" and rec_type.length > 0:  // (filming: the prompts typed in, side by side, each given time to muster)
             if rec_n == 0:
@@ -1867,21 +2042,40 @@ def run_front(page0:string, typed:[string]) -> string:
             fe_back = "title"
             fe_field = -1
             fe_note = ""
-        elif go == "modsoff": fe_mods_off()
+            fe_mod_menu = false
+        elif go == "modsoff":
+            fe_mods_off()
+            fe_mod_menu = false
         elif starts_with(go, "mod:"):
+            fe_note_good = false
             fe_note = fe_mod_play(go.substring(4, go.length - 4))
-            if fe_note == "":
-                fe_page = "setup"
-                fe_frames = 0
-                fe_field = 0
-                gl.set_text_input(fe_sides[0].typed)
-        elif starts_with(go, "addon:"): fe_note = fe_mod_toggle(go.substring(6, go.length - 6))
-        elif go == "mods":
-            fe_page = "mods"
-            fe_frames = 0
+            fe_mod_menu = fe_note != ""
+        elif go == "modmenu":
+            fe_mods_find()
             fe_note = ""
+            fe_note_good = false
             fe_field = -1
-            fe_mod_packs = []
+            fe_mod_menu = true
+            if ui_focus >= 0:  // (a pad: the focus starts on the mod in use; the rows are the menu's first buttons)
+                let on = pack_mods()
+                ui_focus = if on.length: 1 + max(-1, find(fe_mod_packs) q: q.id == on[on.length - 1].id) else: 0
+        elif go == "modclose": fe_mod_menu = false
+        elif go == "modnew":  // (#301: the starter, switched on; the player tries its word)
+            let id = my_mods_new()
+            fe_mods_find()
+            let why = if id == "": "Couldn\'t write a new mod in your mods folder" else: fe_mod_play(id)
+            fe_note_good = why == ""
+            fe_note = if why != "": why else: "Made {capitalize(id)}. Type \"{id} romans\" as your army to see its hat, then change it in your mods folder."
+        elif go == "modopen":
+            fe_note_good = false
+            fe_note = if my_mods_open(): "" else: "Nothing here opens folders: find it at the path below (on a Steam Deck, in Desktop Mode)."
+        elif go == "modlook":
+            fe_mods_find()
+            fe_note_good = false
+            fe_note = ""
+        elif go == "modget" and fe_guests.length and fe_mod_ask != "":
+            guest_ask_mod(fe_guests[0], fe_mod_ask)
+            fe_mod_asked = true
         elif go == "setup" or go == "lab" or go == "saves" or go == "net" or go == "settings":
             fe_page = go
             fe_frames = 0

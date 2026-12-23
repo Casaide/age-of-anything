@@ -423,7 +423,7 @@ From nothing to an alien firing lasers in a match, once the easy set exists:
 2. Edit `mods/zorbs/data/voxel/bodies/zorb.json` (size, skin, eyes, legs) and `data/shots.json` (the beam's colour),
    and drop a WAV over `audio/sfx/shoot_laser_1.wav` if they have one.
 3. `src/mod_check.sh zorbs` (loaded, checks pass, and a sheet of the zorb firing to look at).
-4. `./play.sh lobby mods:zorbs rules:infantry "races:zorbs|zorbs" watch` (or pick the mod in the lobby's Mods page).
+4. `./play.sh lobby mods:zorbs rules:infantry "races:zorbs|zorbs" watch` (or, from mods_private/, pick it in the battle setup's Mod row).
 
 ### What we could say once it exists
 

@@ -1,0 +1,469 @@
+{
+ "_doc": "How your hat looks. Each body has its own list of shapes (human, roman, greek... are all the same hat here); \"*\" is every other body. Shapes are in the head's space, in voxels: x across, y front (-) to back (+), z up. The colours are in materials.json.",
+ "gear": {
+  "STARTER_hat": {
+   "flags": [
+    "helm"
+   ],
+   "fits": {
+    "*": [
+     {
+      "helm": 0.2,
+      "mat": "STARTER_red",
+      "_doc": "on every other body: a red cap over the crown"
+     }
+    ],
+    "human": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red",
+      "_doc": "the hat: a cone from the brow, its tip flopping back"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white",
+      "_doc": "the white band round it"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white",
+      "_doc": "the bobble on the tip"
+     }
+    ],
+    "roman": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "greek": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "norse": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "royal": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "han": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "nile": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "mexica": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ],
+    "bulgar": [
+     {
+      "cap": [
+       "head",
+       0,
+       -0.4,
+       1.6
+      ],
+      "to": [
+       "head",
+       0,
+       -1.8,
+       5.0
+      ],
+      "r": [
+       2.7,
+       0.5
+      ],
+      "mat": "STARTER_red"
+     },
+     {
+      "disc": [
+       "head",
+       0,
+       -0.45,
+       1.35
+      ],
+      "n": [
+       0,
+       -0.45,
+       1
+      ],
+      "r": [
+       2.95,
+       0.6
+      ],
+      "mat": "STARTER_white"
+     },
+     {
+      "bead": [
+       "head",
+       0,
+       -2.0,
+       5.3
+      ],
+      "r": 0.85,
+      "mat": "STARTER_white"
+     }
+    ]
+   }
+  }
+ },
+ "parts": [
+  {
+   "part": "hat.STARTER",
+   "gear": "STARTER_hat"
+  }
+ ]
+}

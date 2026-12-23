@@ -1,5 +1,5 @@
 {
-  "_doc": "tips: one shown at a time on the loading screen. guide: the first-match steps against the AI in a standard match (game/tips.lobster: text, pad, done, label), shown one at a time under the top bar till each is done (#287). A match's rules give their own with \"tips\".",
+  "_doc": "tips: one shown at a time on the loading screen. guide: the first-match steps against the AI in a standard match (game/tips.lobster: text, pad, done, label), shown one at a time under the top bar till each is done (#287). <building id> in a text says the key that builds it from B's menu (#307). A match's rules give their own with \"tips\".",
   "tips": [
     "Spears beat big and mounted units, those run down ranged units, and ranged units shred infantry. Nothing is unbeatable.",
     "Skirmishers throw rather than shoot: they beat archers.",
@@ -20,10 +20,10 @@
   ],
   "guide": [
     {"text": "Select your Town Center and press 1 (or click the worker's button) to train a worker.", "pad": "D-pad up: your Town Center. Tap A on it for its commands, point at the worker, A to train.", "done": "trained"},
-    {"text": "Select a worker and right-click a bush, reeds or stone to gather.", "pad": "D-pad down: an idle worker. Aim at a bush, reeds or stone and press X to gather.", "done": "gathering"},
-    {"text": "Build a House before your population fills up: select a worker, press B, then the House's number, and click to place it.", "pad": "Build a House (tap A on a selected worker, Build: Civilian, House, A to place) before your population fills up.", "done": "housing"},
-    {"text": "Build a Barracks the same way (a worker, B, its number). It trains your first soldiers.", "pad": "Build a Barracks: tap A on a worker, Build: Military, Barracks, A to place.", "done": "laid:barracks"},
-    {"text": "Select the Barracks and press 1 or 2 to train soldiers (Shift trains 5). Get five of them.", "pad": "Tap A on the Barracks, point at a soldier, A to train. Get five of them.", "done": "soldiers:5"},
+    {"text": "Select a worker and right-click a bush (food), reeds (wood) or stone to gather. Soldiers need food and wood.", "pad": "D-pad down: an idle worker. Aim at a bush (food), reeds (wood) or stone and press X to gather.", "done": "gathering"},
+    {"text": "Build a House before your population fills up: select a worker, press B, then <house>, and click to place it.", "pad": "Build a House (tap A on a selected worker, Build: Civilian, House, A to place) before your population fills up.", "done": "housing"},
+    {"text": "Build a Barracks (a worker, B, then <barracks>) to train soldiers. Keep some workers on reeds: soldiers cost wood.", "pad": "Build a Barracks: tap A on a worker, Build: Military, Barracks, A to place.", "done": "laid:barracks"},
+    {"text": "Select the Barracks and press 1 or 2 to train soldiers (Shift trains 5). Get five of them. Its buttons show what each costs.", "pad": "Tap A on the Barracks, point at a soldier, A to train. Get five of them.", "done": "soldiers:5"},
     {"text": "Select your Town Center and press U to age up: new buildings and better soldiers. F1 shows what each age brings.", "pad": "Tap A on your Town Center and choose Age up: new buildings and better soldiers.", "done": "age:2"},
     {"text": "Attack: drag a box round your soldiers, press R, then click past the enemy. Destroy their Town Center to win.", "pad": "Attack: RB picks your soldiers, Y then A past the enemy. Destroy their Town Center to win.", "done": "fighting"}
   ]

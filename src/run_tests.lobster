@@ -89,6 +89,7 @@ import game.window_mode
 import game.text_fit
 import game.topbar_fit
 import game.text_field
+import game.my_mods
 import game.fog_look
 import color
 import texture
@@ -941,6 +942,18 @@ def g_mods():
         return part_at(at(step, "recipe"), "hand_r")
     expect(hs.length == 1 and part_at(at(hs[0], "recipe"), "hand_r") == hand_at("skirmisher") and hand_at("skirmisher") != hand_at("infantry"),
            "mods: the hero is dressed over the skirmisher its over names, not the swordsman")
+    // (#292: a player's starter mod, made in the game, loads, and its word dresses a race in its hat)
+    let mine = "../build/my_mods_test"
+    launch_subprocess([ "/bin/rm", "-rf", mine ])
+    let first = my_mods_new(mine)
+    let second = my_mods_new(mine)
+    expect(has_s(MY_MOD_WORDS, first) and has_s(MY_MOD_WORDS, second) and first != second, "my mods: each new one takes the next free word ({first}, {second})")
+    fresh_lib()
+    expect(strs_eq(mods_use([ first ], append(mod_roots, [ mine ])), [ first ]), "my mods: the starter passes the mod checks ({mods_refused.get(first, "")})")
+    let jolly = generate("{first} romans", load_rules("default"), 0)
+    expect(exists(units_of(jolly)) u: exists(line_of(u)) l: has_s(part_ids(at(l, "recipe")), "hat.{first}"), "my mods: \"{first} romans\" wear the starter\'s hat")
+    expect(ends_with(my_mods_where(), "/mods_private") and starts_with(my_mods_where(), "/"), "my mods: the folder is shown by its full path ({my_mods_where()})")
+    launch_subprocess([ "/bin/rm", "-rf", mine ])
     fresh_lib()
     mods_use([])
     expect(rstr(generate("future soldiers", load_rules("anything"), 0), "key") == plain_key, "mods: off again, the race is as before")

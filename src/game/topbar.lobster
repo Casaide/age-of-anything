@@ -223,12 +223,28 @@ var tb_hint_tick = 0         // (a tick lower than the last seen: a new match, t
 var tb_goal = ""             // the match's goal (game/tips.lobster)
 var tb_hint_rect = float4_0  // where the tip or goal is (clicks there aren't the world's)
 
+// A tip's words with each "<building id>" made the key that builds it from B's menu (its number there, #307), or "its
+// number" when the race can't build it now.
+def tip_words(text:string) -> string:
+    var out = text
+    var at = find_string(out, "<")
+    while at >= 0:
+        let end = find_string(out, ">", at)
+        assert end > at
+        let id = substring(out, at + 1, end - at - 1)
+        let k = btype_named(id)
+        let n = if k >= 0: find(buildable()) c: c == k else: -1
+        let key = if n >= 0 and n < 9: string(n + 1) else: "its number"
+        out = substring(out, 0, at) + key + substring(out, end + 1, out.length - end - 1)
+        at = find_string(out, "<")
+    return out
+
 def tb_hints(y:float) -> float:
     if tick < tb_hint_tick: tb_hint_step = -1
     tb_hint_tick = tick
     if tb_hint_step < 0:
         tb_tips = match_tips(su_rules)
-        tb_hint_step = if in_net_match or watch or tick > 20 or has_s(args, "notips"): tb_tips.length else: 0  // (notips: captures of the goal)
+        tb_hint_step = if in_net_match or watch or tick > 20 or has_s(args, "notips"): tb_tips.length elif tip_arg >= 0: tip_arg else: 0  // (notips, tip:<n>: captures)
         tb_hint_units = (filter(u_owner) o: o == ME).length
         let modes = at(lib_data("modes.json"), "modes")
         let mode = gstr(su_rules, "mode", "standard")
@@ -252,11 +268,12 @@ def tb_hints(y:float) -> float:
         tb_hint_rect = float4 { at.x, at.y, cw, ch }
         return ch + 8.0 * s
     let tip = tb_tips[tb_hint_step]
-    let line = "{tip.label} {tb_hint_step + 1} of {tb_tips.length}:  " + (if pad_on: tip.pad else: tip.text)
-    let fs = int(18.0 * s)
+    let line = "{tip.label} {tb_hint_step + 1} of {tb_tips.length}:  " + tip_words(if pad_on: tip.pad else: tip.text)
     let hide = "Hide tips"
     let hfs = int(14.0 * s)
     let hw = if pad_on: 0.0 else: tb_text_w(hide, hfs, 1) + 20.0 * s
+    var fs = int(18.0 * s)
+    while fs > int(12.0 * s) and tb_text_w(line, fs, 0) + 28.0 * s + hw > wx - 24.0 * s: fs--  // (a long tip on a small screen, #307)
     let cw = tb_text_w(line, fs, 0) + 28.0 * s + hw
     let ch = 40.0 * s
     let at = float2 { (wx - cw) / 2.0, y }

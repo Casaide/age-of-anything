@@ -16,12 +16,13 @@ if refused != "" or not has_s(map(used) u: tokenize(u, "@", "")[0], id):
     set_exit_code(1)
 else:
     print "mod {id}: loaded ({used})"
-    let manifest = load_json("../mods/{id}/pack.json")
+    let rec = pack_mods()[find(pack_mods()) p: p.id == id]  // (in whichever mod folder it was found: mods/ or a player's mods_private/, #292)
+    let manifest = rec.manifest
     let check = gobj(manifest, "check")
     let rules_id = gstr(check, "rules", "default")
     let rules = load_rules(rules_id)
-    let own = []::string                                        // the mod's own part ids
-    let parts_text = read_file("../mods/{id}/data/parts.json")  // (a mod may bring no parts: voxel bodies, sounds, rules)
+    let own = []::string                                  // the mod's own part ids
+    let parts_text = read_file(rec.root + "/parts.json")  // (a mod may bring no parts: voxel bodies, sounds, rules)
     if parts_text:
         let mod_parts = parse_json(parts_text)
         if mod_parts.kind == J_ARR:
