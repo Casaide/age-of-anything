@@ -81,6 +81,7 @@ import lua.lua
 import lua.api
 import gen.reset
 import testkit.kit
+import game.tips
 import strategy  // (the strategy and fog addons install themselves: after every module their systems reach)
 import visibility
 
@@ -96,11 +97,11 @@ let TURN_TICKS = 400  // turn_on_foes: 20 s with the enemy next to them
 let TURN_NEAR = 2000  // turn_on_foes: "next to them": two tiles apart
 
 // The pieces in test_ai.gd's order: name, tier.
-let PIECES = [ "pick", "wonder", "respond", "shelter", "walled_fords", "rams", "hills", "guard", "age3", "surrender", "turn_on_foes",
+let PIECES = [ "pick", "guide", "wonder", "respond", "shelter", "walled_fords", "rams", "hills", "guard", "age3", "surrender", "turn_on_foes",
                "easy", "siege_bot", "trade_bot", "walls_bot",
                "passive_frogs", "passive_rats", "bvb", "bvb_again", "centaurs_frogs", "rats_centaurs", "hard",
                "walled_palisade", "walled_wall", "walled_gap", "land", "siege_mode" ]
-let SLOW_FROM = 15  // PIECES from here on are slow
+let SLOW_FROM = 16  // PIECES from here on are slow
 let GROUPS = [ [ "age3", "age3" ], [ "levels", "levels_easy,levels_normal,levels_hard" ], [ "rams", "rams,siege_bot" ],
                [ "walls", "rams,walled_palisade,walled_wall,walled_gap,walls_bot" ], [ "pick", "pick" ], [ "hills", "hills,guard" ],
                [ "land", "land,guard,hills" ], [ "reach", "respond,shelter,walled_fords" ] ]
@@ -263,6 +264,30 @@ def match_stats(r:MatchResult):
 def play_pair(races:[JV], title:string, quiet:bool) -> MatchResult:
     world(races, rules)
     return play(races, [ full_side(0), full_side(1) ], title, quiet)
+
+// The first-match guide (#287): a bot that plays as a new player should meet every step of it, in order, against a
+// passive side, as the top bar counts them (game/topbar.lobster's tb_hints); and a standard match's goal is said.
+def test_guide(a:JV, b:JV):
+    world([ a, b ], rules)
+    let tips = match_tips(rules)
+    let units0 = (filter(u_owner) o: o == 0).length
+    let sides = [ full_side(0), eco_side(1) ]
+    var step = 0
+    let when = []::string
+    while tick < LIMIT and winner < 0 and step < tips.length:
+        think_all(sides)
+        wstep()
+        while step < tips.length and tip_done(tips[step], 0, units0):
+            when.push("{tips[step].done} {clock(tick)}")
+            step++
+    print "guide: " + concat_string(when, ", ")
+    check(tips.length == 7 and step == tips.length, "a bot meets every step of the first-match guide in order ({step} of {tips.length}: {when})")
+    let modes = at(lib_data("modes.json"), "modes")
+    check(match_goal(rules, at(modes, "standard"), 0) != "" and match_goal(rules, at(modes, "siege"), 1) != match_goal(rules, at(modes, "siege"), 0),
+          "a standard match says its goal, and siege\'s attackers get their own")
+    let fort = shallow_copy(rules)
+    set(fort, "mode", jstr("fortress"))
+    check(not match_tips(fort).length, "a mode\'s match skips the guide (its start is past the first steps)")
 
 def test_passive(a:JV, b:JV):
     world([ a, b ], rules)
@@ -1338,6 +1363,7 @@ def run_piece(name:string):
     elif name == "wonder": test_wonder(rats, frogs)
     elif name == "passive_frogs": test_passive(frogs, rats)
     elif name == "passive_rats": test_passive(rats, frogs)
+    elif name == "guide": test_guide(rats, frogs)
     elif name == "bvb": test_bvb()
     elif name == "bvb_again": match_stats(play_pair([ frogs, rats ], "bot vs bot, again", true))  // the same match again: same hashes, same winner
     elif name == "centaurs_frogs": test_races(generate("centaur romans", rules, 0), frogs)

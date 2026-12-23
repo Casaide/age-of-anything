@@ -1702,7 +1702,10 @@ def play_match():
         if gl.button("controller_start") == 1 and not typing_text and not tree_open: menu_open = not menu_open
         if not menu_open: menu_controls = false
         if has_s(args, "menu") and frame_no == 2: menu_open = true  // (captures)
-        if has_s(args, "orders") and frame_no == 30:                // (captures: your units sent off, and the Town Center's rally set)
+        if has_s(args, "controls") and frame_no == 2:               // (captures: the controls card)
+            menu_open = true
+            menu_controls = true
+        if has_s(args, "orders") and frame_no == 30:  // (captures: your units sent off, and the Town Center's rally set)
             selected = filter(u_id) id: u_owner[index_of(id)] == ME
             let tc = town_center(ME)
             if tc >= 0 and selected.length:
@@ -1858,7 +1861,7 @@ def play_match():
             print "match over: {if winner >= 0: "team {winner} won" else: "no winner yet"} at {int(clock_s) / 60}:{int(clock_s) % 60}, tick {tick}"
             quit_app = true
             return
-        if shot != "" and clock_s >= shot_at and not selftest and not padtest and not has_s(args, "tillend") and (not tree_arg or (frame_no > 4 and tree_waiting == 0)) and (not has_s(args, "menu") or frame_no > 4):
+        if shot != "" and clock_s >= shot_at and not selftest and not padtest and not has_s(args, "tillend") and (not tree_arg or (frame_no > 4 and tree_waiting == 0)) and (not (has_s(args, "menu") or has_s(args, "controls")) or frame_no > 4):
             gl.screenshot(shot)
             if probe_arg != "": assert write_file(probe_arg, probe_json(), 0, 1)
             print "shot {shot} at {clock_s} s, tick {tick}; sim {sim_step_time * 1000.0 / max(1, sim_steps)} ms a tick; cam {cam} zoom {zoom} ws {gl.window_size()} fb {gl.framebuffer_size()}"

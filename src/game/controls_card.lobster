@@ -29,7 +29,7 @@ def controls_short() -> string:
     let parts = []::string
     for(key_groups) g:
         for(g.rows) r:
-            if r.short: parts.push(r.keys + "  " + r.what)
+            if r.short: parts.push(r.keys + ": " + r.what)
     return concat_string(parts, "   ·   ")
 
 // The card, centred over the dimmed match. True when it's closed.
@@ -48,8 +48,8 @@ def controls_card() -> bool:
             split = i + 1
     let left = max(run, total - run)
     let row_h = 27.0
-    let col_w = 470.0
-    let key_w = 190.0
+    let col_w = 540.0
+    let key_w = 200.0
     let size0 = float2 { col_w * 2.0 + 72.0, 150.0 + float(left) * row_h + 70.0 }
     let k = min(hud_s(), min(ws.x * 0.96 / size0.x, ws.y * 0.94 / size0.y))
     ui_fill(float2_0, ws, float4 { 0.0, 0.0, 0.0, 0.5 })

@@ -2,16 +2,16 @@
   "_doc": "The controls card (#287): the pause menu's Controls, and the loading screen's row (each row marked \"short\"). keys: the keyboard and mouse, pad: a controller, each a list of groups { name, rows: [[keys, what it does], ...] }. Only keys the game really has: game.lobster, game/topbar, game/pad and Creel's iso controls read them.",
   "keys": [
     { "name": "Select", "rows": [
-      [ "Left-click", "select a unit or building", "short" ],
+      [ "Left-click", "select", "short" ],
       [ "Drag", "select every unit in the box" ],
-      [ "Double-click", "every unit of that kind on screen" ],
+      [ "Double-click", "all of that kind on screen" ],
       [ "Shift + click", "add to the selection, or take out" ],
-      [ ".", "the next idle worker" ]
+      [ "Full stop (.)", "the next idle worker" ]
     ] },
     { "name": "Orders", "rows": [
-      [ "Right-click", "move, gather, attack or help build", "short" ],
+      [ "Right-click", "move, gather, attack, build", "short" ],
       [ "Shift + right-click", "queue the order after the last" ],
-      [ "R, then click", "attack-move: fight everything on the way", "short" ],
+      [ "R, then click", "attack-move: fight on the way", "short" ],
       [ "X", "stop" ]
     ] },
     { "name": "Build and train", "rows": [
@@ -22,19 +22,19 @@
       [ "Delete", "take down your building" ]
     ] },
     { "name": "Groups", "rows": [
-      [ "Ctrl + 1 to 9", "keep the selection as a group", "short" ],
+      [ "Ctrl + 1 to 9", "keep the selection as a group" ],
       [ "1 to 9", "pick the group; twice to look at it" ]
     ] },
     { "name": "Camera and match", "rows": [
       [ "W A S D, arrows", "move the camera" ],
       [ "Mouse wheel", "zoom" ],
       [ "F1", "your tech tree", "short" ],
-      [ "Space", "pause (against the AI)", "short" ],
+      [ "Space", "pause (against the AI)" ],
       [ "+ and -", "game speed (against the AI)" ],
       [ "F5, F9", "quick save, quick load" ],
       [ "M", "sound on or off" ],
       [ "Cmd + Enter", "fullscreen or a window" ],
-      [ "Esc", "menu", "short" ]
+      [ "Esc", "menu (Controls is there)", "short" ]
     ] }
   ],
   "pad": [

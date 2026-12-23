@@ -228,7 +228,7 @@ def tb_hints(y:float) -> float:
     tb_hint_tick = tick
     if tb_hint_step < 0:
         tb_tips = match_tips(su_rules)
-        tb_hint_step = if in_net_match or watch or tick > 20: tb_tips.length else: 0
+        tb_hint_step = if in_net_match or watch or tick > 20 or has_s(args, "notips"): tb_tips.length else: 0  // (notips: captures of the goal)
         tb_hint_units = (filter(u_owner) o: o == ME).length
         let modes = at(lib_data("modes.json"), "modes")
         let mode = gstr(su_rules, "mode", "standard")
