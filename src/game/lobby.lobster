@@ -1553,7 +1553,7 @@ def fe_loader(status:string, frac:float):
     let block_h = nfs * 1.25 + 4.0 + 17.0 * 1.3 + 4.0 + 5.0
     let names_h = float(rows) * block_h + float(rows - 1) * 10.0
     let st_h = clamp(fe_h * 0.46, 300.0, 540.0)
-    let low_h = 124.0
+    let low_h = 124.0 + 40.0  // (the map card's row, then the keys' line)
     var y = max(40.0, (fe_h - (15.0 * 1.3 + 18.0 + names_h + 18.0 + st_h + 18.0 + low_h)) / 2.0)
     ui_text_c(ws.x / 2.0, y * k, "PREPARING FOR BATTLE", fz(15.0), FE_LD_BRONZE, 0, 0.0)
     y += 15.0 * 1.3 + 18.0
@@ -1629,6 +1629,11 @@ def fe_loader(status:string, frac:float):
             fe_tip_k = rnd(fe_tips.length)
             fe_tip_t = seconds_elapsed()
         for(fe_wrap("Tip: " + fe_tips[fe_tip_k], fz(16.0), bw)) l, r: ui_text(float2 { bx, bar_y + (28.0 + 22.0 * float(r)) * k }, l, fz(16.0), FE_LD_DIM)
+    // under it all, the main keys in a line (the pause menu's Controls has them all, #287)
+    let keys = controls_short()
+    var kfs = 17.0
+    while kfs > 11.0 and ui_text_wf(keys, fz(kfs), 0) > w: kfs -= 1.0
+    ui_text_c(ws.x / 2.0, cy + (card.y + 18.0) * k, keys, fz(kfs), FE_LD_DIM, 0, 0.0)
     ui_flush()
 
 // ---- the loop
