@@ -939,6 +939,8 @@ def note(s:string):
     write_file("/tmp/aoa_lobster_trail.txt", trail, 0, 1)
 
 note("start")
+// (the cache's folder: play.sh's bake_cache.sh makes it here, but a build's app starts the game itself, #289)
+launch_subprocess([ "/bin/mkdir", "-p", bake_cache_dir ])
 // (a capture runs without vsync: with the display asleep or the screen locked, vsync never lets a frame through;
 // novsync: the same for a measure, the frame cap still pacing it)
 let no_vsync = shot != "" or rec_dir != "" or selftest or padtest or has_s(args, "novsync")

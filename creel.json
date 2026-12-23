@@ -2,6 +2,24 @@
   "name": "age-of-anything",
   "cwd": "src",
   "main": "game.lobster",
+  "ship": [
+    "../data",
+    "../assets",
+    "../mods",
+    "baked",
+    "icons",
+    "textures"
+  ],
+  "app": {
+    "title": "Age of Anything",
+    "id": "com.casaide.ageofanything",
+    "icon": "src/icons/game_icon_mac.png",
+    "version": "0.1",
+    "args": [
+      "none",
+      "lobby"
+    ]
+  },
   "check": [
     "game.lobster",
     "mcp_server.lobster"
