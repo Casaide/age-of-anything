@@ -447,6 +447,17 @@ def fe_prompt(i:int) -> string:
     let typed = s.typed.fe_trim()
     return if typed != "": typed else: s.rolled
 
+// What the generator made of a typed army, when it couldn't take it all (a creature volunteered, words ignored): its
+// notes as one line, shown by the army so a surprise reads as the joke it is ("" when it took every word, or for a roll).
+def fe_race_said(i:int) -> string:
+    let s = fe_sides[i]
+    if s.typed.fe_trim() == "": return ""
+    return concat_string(map(glist(s.race, "notes")) n: as_str(n), " ")
+
+// The gap between the dice and the box: room for the pad's A badge beside the dice when the pad is in use.
+def fe_dice_gap() -> float:
+    return (if fe_pad: 38.0 else: 10.0) * fe_k
+
 // The dice: with the box empty, a new race from random words; with words typed, another roll of those words.
 // Lobby-only randomness: the match gets the words and the roll, as ever.
 def fe_roll(i:int):
@@ -722,6 +733,12 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
     if forging:  // the forge veil: the old army dims while the new one is made
         ui_fill(in_at, in_size, float4 { 0.05, 0.03, 0.01, 0.35 })
         ui_text_c(in_at.x + in_size.x / 2.0, in_at.y + in_size.y / 2.0 - 12.0 * fe_k, "Forging the army...", fz(20.0), lk.accent, 2, 1.5 * fe_k)
+    elif fe_race_said(i) != "":  // (what it made of the words, over the stage's foot: up to 2 lines)
+        let said = fe_wrap(fe_race_said(i), fz(16.0), in_size.x - 16.0 * fe_k)
+        let n = min(2, said.length)
+        let lh = 21.0 * fe_k
+        ui_fill(float2 { in_at.x, in_at.y + in_size.y - float(n) * lh - 12.0 * fe_k }, float2 { in_size.x, float(n) * lh + 12.0 * fe_k }, float4 { 0.05, 0.03, 0.01, 0.6 })
+        for(n) l: ui_text_f(float2 { in_at.x + 8.0 * fe_k, in_at.y + in_size.y - float(n - l) * lh - 6.0 * fe_k }, said[l] + (if l == n - 1 and said.length > n: "..." else: ""), fz(16.0), lk.accent, 0, 1.0 * fe_k)
     elif not compact:
         ui_text_f(float2 { in_at.x + 8.0 * fe_k, in_at.y + in_size.y - 24.0 * fe_k }, "{glist(s.race, "units").length} units, every one priced by its parts", fz(15.0), float4 { 0.96, 0.93, 0.83, 0.85 }, 0, 1.0 * fe_k)
     y = st_at.y + st_size.y + 12.0 * fe_k
@@ -734,7 +751,7 @@ def fe_side_panel(i:int, at:float2, size:float2, compact:bool, who:string, dt:fl
         if fe_setup_fixed() and fe_over(float2 { x, y }, float2 { w, ph }): fe_tip([ "The saved game\'s army: it plays on as it was saved" ])
     else:
         if fe_dice(float2 { x, y }, ph): fe_roll(i)
-        fe_box(i, float2 { x + ph + 10.0 * fe_k, y }, float2 { w - ph - 10.0 * fe_k, ph }, s.typed, "...or describe your race", fz(if compact: 20.0 else: 25.0), false)
+        fe_box(i, float2 { x + ph + fe_dice_gap(), y }, float2 { w - ph - fe_dice_gap(), ph }, s.typed, "...or describe your race", fz(if compact: 20.0 else: 25.0), false)
     y += ph + 9.0 * fe_k
     fe_roster_text(s.race, float2 { x, y }, w, if compact: 1 else: 2, fz(if compact: 15.0 else: 17.0))
     if not compact: fe_traits(s, float2 { x, y + 57.0 * fe_k }, w, 26.0 * fe_k, fz(13.0))
@@ -801,10 +818,14 @@ def fe_title_page(dt:float) -> string:
     if fe_sides.length:
         let s = fe_sides[0]
         if fe_dice(D(x, y), bh * fe_k): fe_roll(0)
-        fe_box(0, D(x + bh + 10.0, y), D(w - bh - 10.0, bh), s.typed, if s.rolled != "": s.rolled else: "describe your army", fz(23.0), false)
+        fe_box(0, float2 { (x + bh) * fe_k + fe_dice_gap(), y * fe_k }, float2 { (w - bh) * fe_k - fe_dice_gap(), bh * fe_k }, s.typed, if s.rolled != "": s.rolled else: "describe your army", fz(23.0), false)
         y += bh + 8.0
         let name = rstr(s.race, "name")
         ui_text(D(x + 2.0, y), if s.typed.fe_trim() == "": "{name}  ·  type your own, or roll the dice" else: name, fz(17.0), if s.typed.fe_trim() == "": lk.dim else: lk.title)
+        let said = fe_wrap(fe_race_said(0), fz(16.0), (w - 4.0) * fe_k)
+        for(min(2, said.length)) l:  // (what it made of the words: why the army isn't quite what was typed)
+            y += 22.0
+            ui_text(D(x + 2.0, y), said[l] + (if l == 1 and said.length > 2: "..." else: ""), fz(16.0), lk.accent)
     y += 42.0
     for([ [ "Battle the AI", "setup", "Enter" ], [ "Play with friends", "net", "N" ], [ "Load game", "saves", "L" ], [ "Race Lab", "lab", "R" ], [ "Settings", "settings", "S" ], [ "Quit", "quit", "Esc" ] ]) item, k:
         let h = if k == 0: 74.0 else: 52.0
@@ -889,8 +910,9 @@ def fe_mod_play(id:string) -> string:
     if mode_arg != "": fe_mode_k = max(0, str_index(map(fe_modes) m: m[0], mode_arg))
     let prompts = if races_arg != "": tokenize(races_arg, "|", " ") else: []::string
     for(fe_sides) s, i:
-        if prompts.length: s.typed = prompts[i % prompts.length]
-        s.reroll = 0
+        if prompts.length:  // (a mod's own races; otherwise what was typed and rolled stays)
+            s.typed = prompts[i % prompts.length]
+            s.reroll = 0
         fe_regen(i)
     return ""
 
