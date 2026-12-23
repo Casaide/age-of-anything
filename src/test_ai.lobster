@@ -385,7 +385,7 @@ def test_easy(a:JV, b:JV):
     var first_loss = -1
     let hx, hy = start_of(0)
     let ex, ey = start_of(1)
-    while tick < 20 * 60 * 14 and winner < 0:
+    while tick < 20 * 60 * 17 and winner < 0:
         think_all(sides)
         wstep()
         var army = 0
@@ -400,6 +400,7 @@ def test_easy(a:JV, b:JV):
     print "\n== easy: most soldiers in the first 10 minutes {most} (pop), first loss " + (if first_loss >= 0: clock(first_loss) else: "none")
     check(most <= 25, "easy keeps a modest army for the first ten minutes ({most} pop)")
     check(first_loss < 0 or first_loss >= 20 * 60 * 8, "easy doesn\'t strike before 8 minutes ({clock(first_loss)})")
+    check(towns(1) > 0, "a new player\'s Town Center still stands against easy at {clock(tick)}: its first wave goes at 16:00, and it presses no lead before 20:00 (#307)")
 
 // In age 3 the bot raises a University and a Castle and buys some of their research; it starts there with
 // a full stock against a passive side, topped up each minute, for fifteen minutes.

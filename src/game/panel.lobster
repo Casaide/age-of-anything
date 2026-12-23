@@ -629,9 +629,13 @@ def btn_picture(it:PItem, inset:float, foot:float):
     if b.icon != "": tb_icon(b.icon, pat, pic_side, if b.enabled: 1.0 else: 0.35)
     if b.line_key >= 0 or (b.unit >= 0 and b.accent): ui_outline(pat, float2_1 * pic_side, max(1.5, pic_side / 20.0), float4 { 0.91, 0.72, 0.29, 1.0 })
 
+// The panel's share of the HUD's size: under 1 when it would run under the minimap on a small screen (a full Town Center's
+// orders at 1280 wide), set from the last frame's width (#307).
+var panel_fit = 1.0
+
 def draw_panel():
     hud_look()
-    let s = hud_s()
+    let s = hud_s() * panel_fit
     let ws = float(gl.window_size())
     let mpos = mouse_px()
     ui_frame(false)
@@ -772,6 +776,9 @@ def draw_panel():
     if has_queue: content_w += sep + q_w
     let content_h = max(max(max(if show_pic: P_PORTRAIT * s else: 0.0, who_h), max(acts_h, if has_queue: teach_h + q_h else: 0.0)), max(max(max(school_sz.y, market_sz.y), tbuild_sz.y), if has_goods: 21.0 * s + goods_sz.y else: 0.0))
     let pw = pad_l * 2.0 + content_w
+    let room = mm_box().x - 8.0 * hud_s() - x0  // (up to the minimap)
+    let full_w = pw / panel_fit                 // (its width at the HUD's size)
+    panel_fit = clamp(room / full_w, 0.6, 1.0)
     let ph = pad_t + content_h + pad_b
     let py = ws.y - 12.0 * s - ph
     panel_rect = float4 { x0, py, pw, ph }

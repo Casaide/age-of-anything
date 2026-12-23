@@ -35,8 +35,8 @@ def done_arg(done:string, kind:string) -> string:
 def tip_done(t:Tip, p:int, units0:int) -> bool:
     if t.done == "trained": return (filter(u_owner) o: o == p).length > units0
     if t.done == "gathering": return (filter(u_owner.length) i: u_owner[i] == p and u_task[i] == GATHER).length > 0
-    if t.done == "housing":
-        return tick > 20 * 240 or (filter(b_owner.length) b: b_owner[b] == p and has_role(b_kind[b], ROLE_HOUSING) and not has_role(b_kind[b], ROLE_HUB)).length > 0
+    if t.done == "housing":  // (four minutes on, only while there's room: a full town still needs the tip, #307)
+        return (tick > 20 * 240 and pop[p] < pop_cap[p]) or (filter(b_owner.length) b: b_owner[b] == p and has_role(b_kind[b], ROLE_HOUSING) and not has_role(b_kind[b], ROLE_HUB)).length > 0
     if substring(t.done, 0, min(5, t.done.length)) == "laid:":
         let k = btype_named(substring(t.done, 5, t.done.length - 5))
         assert k >= 0
