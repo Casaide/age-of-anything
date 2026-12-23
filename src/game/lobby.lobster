@@ -1778,7 +1778,7 @@ def fe_loader(status:string, frac:float):
             fe_tip_t = seconds_elapsed()
         for(fe_wrap("Tip: " + fe_tips[fe_tip_k], fz(16.0), bw)) l, r: ui_text(float2 { bx, bar_y + (28.0 + 22.0 * float(r)) * k }, l, fz(16.0), FE_LD_DIM)
     // under it all, the main keys in a line (the pause menu's Controls has them all, #287)
-    let keys = controls_short()
+    let keys = controls_short(fe_pad)
     var kfs = 17.0
     while kfs > 11.0 and ui_text_wf(keys, fz(kfs), 0) > w: kfs -= 1.0
     ui_text_c(ws.x / 2.0, cy + (card.y + 18.0) * k, keys, fz(kfs), FE_LD_DIM, 0, 0.0)
