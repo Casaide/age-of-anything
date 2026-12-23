@@ -58,7 +58,7 @@ creel_cmd() { if [ -n "${CREEL:-}" ]; then node "$CREEL/bin/creel.js" "$@"; else
 if [ "$(uname)" = Linux ]; then
 	(cd "$root" && LOBSTER="$linux/bin/lobster" creel_cmd build --target linux)
 else
-	(cd "$root" && env -u LOBSTER creel_cmd build --target linux)
+	(cd "$root" && unset LOBSTER && creel_cmd build --target linux)
 fi
 mkdir -p "$out"
 rsync -a --delete "$root/dist/age-of-anything-linux/" "$out/"
