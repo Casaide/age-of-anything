@@ -1572,6 +1572,8 @@ def menu_frame_end():
 // The pause menu (Esc, or Start on the pad): a panel of buttons over the dimmed match. In a network
 // match the world goes on (only you stop looking), and Load isn't offered.
 def pause_menu():
+    // (the pad or the mouse, whichever was last: the card shows its keys, #303; padmenu: captures, A held on the pad)
+    if not padtest: pad_last_input(if has_s(args, "padmenu"): PadIn { [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ], [ "a" ] } else: read_pad())
     menu_frame(true)
     pause_menu_body()
     menu_frame_end()

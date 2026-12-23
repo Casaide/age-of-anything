@@ -23,11 +23,11 @@ def controls_load():
     key_groups = groups_of("keys")
     pad_groups = groups_of("pad")
 
-// The loading screen's line: the short rows, "keys what" apart by dots.
-def controls_short() -> string:
+// The loading screen's line: the short rows (the pad's when it was used last, #303), "keys what" apart by dots.
+def controls_short(pad:bool) -> string:
     controls_load()
     let parts = []::string
-    for(key_groups) g:
+    for(if pad: pad_groups else: key_groups) g:
         for(g.rows) r:
             if r.short: parts.push(r.keys + ": " + r.what)
     return concat_string(parts, "   ·   ")

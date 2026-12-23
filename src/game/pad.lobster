@@ -113,17 +113,22 @@ def soldiers_on_screen() -> [int]:
             if s.x >= 0.0 and s.y >= 0.0 and s.x <= ws.x and s.y <= ws.y: out.push(u_id[i])
     return out
 
-// One frame of pad play. Returns true while the pad has the controls (the mouse's are skipped).
-def pad_tick(pin:PadIn, dt:float) -> bool:
+// Last input wins: the pad when one of its buttons or sticks moves, the mouse when it moves. Also while a menu is up and
+// the pad doesn't play, so the menu and the controls card show the right one (#303).
+def pad_last_input(pin:PadIn):
     let m = float(gl.mouse_pos(0))
     let moved = pad_last_mouse.x >= 0.0 and magnitude(m - pad_last_mouse) > 2.0
     pad_last_mouse = m
     let any_pad = pin.down.length > 0 or (filter(pin.axes) x: abs(x) > 0.2).length > 0
-    if moved and not any_pad and pad_on:  // last input wins: the mouse takes over
+    if moved and not any_pad and pad_on:  // the mouse takes over
         pad_on = false
         fake_mouse = float2 { -1.0, -1.0 }
         pad_wheel = []
     if any_pad: pad_on = true
+
+// One frame of pad play. Returns true while the pad has the controls (the mouse's are skipped).
+def pad_tick(pin:PadIn, dt:float) -> bool:
+    pad_last_input(pin)
     if not pad_on:
         pad_prev = pin.down
         return false
