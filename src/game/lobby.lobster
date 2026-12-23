@@ -828,13 +828,15 @@ var fe_mod_hover = -1        // the row under the mouse in it (0 none, then fe_m
 var fe_mod_want = ""         // a joiner: the host's mods as last matched to ours
 var fe_mod_ask = ""          // a joiner: the mod it's asking to get from the host (a yes first, then sent for)
 var fe_mod_asked = false
+var fe_mods_where = ""     // the player's mods folder, in full (shown under the list's buttons)
+var fe_note_good = false   // fe_note is good news (a mod made), not a fault
 var fe_room_mods = "\x01"  // the host: the mods its room last said
 let fe_pic_paths = []::string
 let fe_pic_texs = []::resource<texture>?
 
 def fe_mods_find():
-    let found = mods_discover([ mod_roots[mod_roots.length - 1] ])
-    fe_mod_packs = map(sorted_strs(found.get_keys())) id: assert found.get(id)
+    fe_mod_packs = my_mods()
+    fe_mods_where = my_mods_where()
 
 // A mod's ids in load order with what it needs first (its `depends` that are mods, not the game).
 def fe_mod_with_deps(id:string, out:[string], found:dictionary<string, Pack>) -> void:
@@ -947,7 +949,7 @@ def fe_mod_menu_page() -> string:
     let on_id = if on.length: on[on.length - 1].id else: ""
     fe_mod_hover = -1
     let rows = fe_mod_packs.length + 1
-    let room = int((at0.y + size.y - 100.0 - y) / (row_h + 8.0))
+    let room = int((at0.y + size.y - 150.0 - y) / (row_h + 8.0))
     for(min(rows, room)) r:
         let ra = D(x, y + float(r) * (row_h + 8.0))
         let rs = D(list_w, row_h)
@@ -981,14 +983,22 @@ def fe_mod_menu_page() -> string:
         ui_text(D(dx, ty), "Version {gstr(p.manifest, "version", "?")}" + (if by != "": "  ·  by {by}" else: ""), fz(14.0), fe_caption(lk))
         ty += 26.0
         let desc = fe_wrap(gstr(p.manifest, "description", gstr(p.manifest, "tagline", "")), fz(16.0), dw * fe_k)
-        let fit = max(1, int((at0.y + size.y - 100.0 - ty) / 22.0))
+        let fit = max(1, int((at0.y + size.y - 150.0 - ty) / 22.0))
         for(min(fit, desc.length)) l: ui_text(D(dx, ty + 22.0 * float(l)), desc[l] + (if l == fit - 1 and desc.length > fit: "..." else: ""), fz(16.0), lk.text)
     else:
         for(fe_wrap("Play the game as it is, with no mod. Players joining you need nothing extra.", fz(17.0), dw * fe_k)) l, k:
             ui_text(D(dx, y + 22.0 * float(k)), l, fz(17.0), lk.text)
-    let fy = at0.y + size.y - 80.0
-    if ui_button(D(x, fy), D(200.0, 50.0), "Back", false): go = "modclose"
-    if fe_note != "": ui_text(D(x + 220.0, fy + 14.0), fe_note, fz(16.0), FE_STRUCK)
+    // the player's own folder (#301): a new mod, the folder opened, looked at again, and where it is (a Deck in Gaming Mode
+    // opens nothing, so its player finds it by the path in Desktop Mode)
+    let fy = at0.y + size.y - 104.0
+    if fe_note != "": ui_text(D(x, fy - 34.0), fe_note, fz(16.0), if fe_note_good: lk.title else: FE_STRUCK)
+    if ui_button(D(x, fy), D(150.0, 50.0), "Back", false): go = "modclose"
+    var bx = x + 166.0
+    for([ [ "Make a new mod", "modnew", "250" ], [ "Open my mods folder", "modopen", "290" ], [ "Look again", "modlook", "190" ] ]) b:
+        let bw = float(string_to_int(b[2]))
+        if ui_button(D(bx, fy), D(bw, 50.0), b[0], false): go = b[1]
+        bx += bw + 16.0
+    ui_text(D(x, fy + 60.0), "Your mods folder: " + fe_mods_where, fz(14.0), fe_caption(lk))
     if gl.button("escape") == 1 or gl.button("controller_b") == 1: go = "modclose"
     return go
 
@@ -1952,6 +1962,7 @@ def run_front(page0:string, typed:[string]) -> string:
         for(args) a:  // (checks and captures, #295: modmenu opens the setup's mod list; modpick:<id> picks a mod; modget gets the host's)
             if a == "modmenu" and fe_page == "setup" and fe_frames == 5: go = "modmenu"
             if starts_with(a, "modpick:") and fe_page == "setup" and fe_frames == 10: go = "mod:" + a.substring(8, a.length - 8)
+            if a == "modnew" and fe_mod_menu and fe_frames == 10: go = "modnew"  // (captures: a new mod made from the list, #301)
             if a == "modget" and fe_joining and not fe_mod_asked and fe_mods_lacking().length:
                 fe_mod_ask = fe_mods_lacking()[0][0]
                 go = "modget"
@@ -2014,17 +2025,32 @@ def run_front(page0:string, typed:[string]) -> string:
             fe_mods_off()
             fe_mod_menu = false
         elif starts_with(go, "mod:"):
+            fe_note_good = false
             fe_note = fe_mod_play(go.substring(4, go.length - 4))
             fe_mod_menu = fe_note != ""
         elif go == "modmenu":
             fe_mods_find()
             fe_note = ""
+            fe_note_good = false
             fe_field = -1
             fe_mod_menu = true
             if ui_focus >= 0:  // (a pad: the focus starts on the mod in use; the rows are the menu's first buttons)
                 let on = pack_mods()
                 ui_focus = if on.length: 1 + max(-1, find(fe_mod_packs) q: q.id == on[on.length - 1].id) else: 0
         elif go == "modclose": fe_mod_menu = false
+        elif go == "modnew":  // (#301: the starter, switched on; the player tries its word)
+            let id = my_mods_new()
+            fe_mods_find()
+            let why = if id == "": "Couldn\'t write a new mod in your mods folder" else: fe_mod_play(id)
+            fe_note_good = why == ""
+            fe_note = if why != "": why else: "Made {capitalize(id)}. Type \"{id} romans\" as your army to see its hat, then change it in your mods folder."
+        elif go == "modopen":
+            fe_note_good = false
+            fe_note = if my_mods_open(): "" else: "Nothing here opens folders: find it at the path below (on a Steam Deck, in Desktop Mode)."
+        elif go == "modlook":
+            fe_mods_find()
+            fe_note_good = false
+            fe_note = ""
         elif go == "modget" and fe_guests.length and fe_mod_ask != "":
             guest_ask_mod(fe_guests[0], fe_mod_ask)
             fe_mod_asked = true
