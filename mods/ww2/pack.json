@@ -1,6 +1,7 @@
 {
   "id": "ww2",
   "name": "1944",
+  "tagline": "Shermans against Panzer IVs, with fighter planes overhead. You start with six tanks by your base.",
   "version": "0.2.0",
   "authors": [
     "Claude (for Dominic)"
@@ -25,5 +26,10 @@
   },
   "replaces": [
     "quiver"
+  ],
+  "launch": [
+    "rules:ww2_duel",
+    "races:sherman|panzer",
+    "army:6"
   ]
 }

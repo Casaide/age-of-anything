@@ -1,6 +1,7 @@
 {
  "id": "scifi_short",
  "name": "Future skirmish (test)",
+ "tagline": "Power-armoured troopers and robot workers with laser cutters, in a short game of two ages.",
  "version": "0.1.0",
  "authors": ["Claude (for Dominic)"],
  "description": "A trimmed game on top of scifi_test: one unit (the power-armoured pulse trooper) and robot workers with laser cutters, two ages, a short tree, pulse rifles with their own sound. The test case for what a mod can take out of the game. Play it with mods:scifi_test,scifi_short rules:short.",
@@ -8,5 +9,6 @@
  "load_order": 110,
  "depends": ["age_of_anything@0.21", "scifi_test"],
  "eras": [],
- "data": "data"
+ "data": "data",
+ "launch": ["rules:short", "races:future soldiers|space marines"]
 }
