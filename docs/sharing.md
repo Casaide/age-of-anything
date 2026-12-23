@@ -12,8 +12,9 @@ make share
 
 That bakes the buildings and props (`make bake`: quick when nothing changed), then `creel build --target macos` makes
 `dist/age-of-anything-macos/Age of Anything.app` and `tools/mac/share.sh` zips it into `dist/age-of-anything-macos.zip`.
-The app holds Lobster, the compiled game, `data/`, `assets/`, `mods/`, the baked art and the online-play sidecar, so a
-first start doesn't bake. The menu's foot names the commit it was made from.
+The app holds Lobster, the compiled game, `data/`, `assets/`, the baked art and the online-play sidecar (none of our mods: they
+are engine experiments, not part of the game), so a first start doesn't bake. The menu's foot names the commit it was
+made from.
 
 The build uses Creel's own Lobster (`~/.creel/lobster`, built the first time if it isn't there), not `$LOBSTER`. It runs
 on Macs with the same chip as the one that built it: a build made on Apple silicon doesn't run on an Intel Mac.
