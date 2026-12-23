@@ -167,7 +167,7 @@ src/             the game, in Lobster, on Creel (the lib/, view/, net/ named bel
                    the buildings' and props' voxelizer (voxel_mesh), the bake settings (bake_cache), art.lobster
   model/           the buildings', props', trees' and bridges' 3D models in code (units are voxel bodies)
   net/             lockstep over TCP, the LAN beacon
-  deck/build.sh    the Steam Deck build (Lobster built for Linux in a container)
+  deck/build.sh    the Steam Deck build (creel build for Linux; install.sh puts it in the Deck's menu)
   android/         the Android build: build.sh, the activity, SDL's Java side, Lobster's engine patched for GLES and touch
   baked/           the buildings and props, baked once by prebake.sh and shipped (not committed; read before bake_cache/)
   golden/          the golden files: races, starts, every building, research text
@@ -210,7 +210,8 @@ lobster race_matches.lobster -- reed_meadow; lobster mass_battle.lobster -- 2; l
 ./gen_reset.sh                                      # after adding a sim global: reset and save code
 ./textures.sh; ./icons.sh                                          # SVG textures and icons as PNGs (rsvg-convert), after one changes
 make [mac|deck|mobile|all|serve]                                   # every platform's build by its script below; serve: the Deck fetches it (#446)
-src/deck/build.sh                                                  # the Deck build (Linux Lobster from CI's lobster-linux release; podman only for a fork commit CI hasn't built)
+src/deck/build.sh                                                  # the Deck build: creel build --target linux, Lobster for Linux at Creel's LOBSTER_VERSION (CI's lobster-linux release, else podman)
+make share                                                         # the Mac app and the Deck's folder to hand out, zipped (docs/sharing.md)
 src/android/build.sh                                               # the Android APK (build/android/age-of-anything.apk; adb install -r it)
 src/prebake.sh                                                     # every building and prop baked once into src/baked/ (the builds ship it, D-185)
 ./render_audio.sh [sfx|voices|music|<name>...]                     # re-render the sounds into assets/audio

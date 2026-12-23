@@ -12,8 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       lobster_ref:
-        description: "Lobster fork branch or commit"
-        default: master
+        description: "Lobster fork branch or commit (default: Creel's LOBSTER_VERSION)"
+        default: ""
 
 concurrency:
   group: build-${{ github.ref }}
@@ -32,7 +32,9 @@ jobs:
       - name: The Lobster fork
         id: fork
         run: |
-          ref="${{ inputs.lobster_ref || 'master' }}"
+          # (default: the Lobster the installed Creel runs on, its LOBSTER_VERSION, #296)
+          ref="${{ inputs.lobster_ref }}"
+          [ -n "$ref" ] || ref="$(git init -q /tmp/creel && git -C /tmp/creel fetch -q --depth 1 https://github.com/Casaide/creel main && git -C /tmp/creel show FETCH_HEAD:LOBSTER_VERSION)"
           git init -q /lobster
           git -C /lobster fetch -q --depth 1 https://github.com/Drache93/lobster "$ref"
           echo "sha=$(git -C /lobster rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"

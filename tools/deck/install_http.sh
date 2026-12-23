@@ -26,6 +26,9 @@ elif [ "$served" != "$have" ] || [ ! -x "$DIR/run.sh" ]; then
 	curl -fL --progress-bar "$URL/deck.tar.gz" | tar -xzf - -C "$TMP"
 	[ -x "$TMP/lobster_linux/run.sh" ] || { echo "The download has no run.sh: is make serve's Deck build complete?"; exit 1; }
 	echo "$served" > "$TMP/lobster_linux/.served_version"
+	for keep in src/saves src/races src/settings.txt mods_private; do   # (the player's own: kept across updates, #296)
+		if [ -e "$DIR/$keep" ] && [ ! -e "$TMP/lobster_linux/$keep" ]; then mkdir -p "$(dirname "$TMP/lobster_linux/$keep")"; mv "$DIR/$keep" "$TMP/lobster_linux/$keep"; fi
+	done
 	rm -rf "$DIR"
 	mv "$TMP/lobster_linux" "$DIR"
 	echo "Updated: $DIR"
@@ -43,4 +46,4 @@ Exec=sh $LAUNCH --run
 Icon=$DIR/icon.png
 Categories=Game;StrategyGame;
 EOD
-if [ $RUN -eq 1 ]; then exec "$DIR/run.sh"; fi
+if [ $RUN -eq 1 ]; then exec "$DIR/run.sh" > "$DIR/last_run.log" 2>&1; fi
