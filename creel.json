@@ -9,6 +9,9 @@
     "icons",
     "textures"
   ],
+  "lobster_for": {
+    "linux": "~/.creel/lobster-linux/current/bin/lobster"
+  },
   "app": {
     "title": "Age of Anything",
     "id": "com.casaide.ageofanything",

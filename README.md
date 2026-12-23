@@ -14,7 +14,7 @@ Written in [Lobster](https://github.com/aardappel/lobster). With Lobster built a
 `make` lists the targets. Each one runs that platform's own script (it says what it needs at its top):
 
 - `make mac`: `build/mac/Age of Anything.app`, a dev build that runs this checkout (macOS Game Mode, Dock icon)
-- `make deck`: the Steam Deck build in `build/lobster_linux` (Linux x86_64, built in podman or docker)
+- `make deck`: the Steam Deck build in `build/lobster_linux` (`creel build` for Linux x86_64); `make share` zips it and the Mac app for friends
 - `make mobile`: the Android APK, `build/android/age-of-anything.apk`
 - `make all`: all three
 - `make serve`: serves what is built on the local network (port 8080, `PORT=` to change) and prints the line to run on
